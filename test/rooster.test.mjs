@@ -22,7 +22,9 @@ test('rooster.json klopt', () => {
     assert.match(m.datum, /^\d{4}-\d\d-\d\d$/);
     assert.ok(['thuis', 'uit'].includes(m.plaats));
     assert.ok(['', 'Trainer', ...echt.spelers].includes(m.naam), m.datum); // de trainer telt niet mee als speler
-    assert.deepEqual(Object.keys(m).filter(k => !['datum', 'plaats', 'tegen', 'naam', 'gewisseld'].includes(k)), []);
+    assert.deepEqual(Object.keys(m).filter(k => !['datum', 'plaats', 'tegen', 'naam', 'gewisseld', 'niveau', 'psd'].includes(k)), []);
+    assert.ok(!('niveau' in m) || ['Interprovinciaal', 'Provinciaal 2'].includes(m.niveau));
+    assert.ok(!('psd' in m) || Number.isInteger(m.psd));
   }
 });
 test('opslaan verandert niets aan de rest', () => assert.deepEqual(JSON.parse(alsTekst(echt)), echt));

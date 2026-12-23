@@ -16,7 +16,7 @@ De site past zich daarna binnen enkele minuten aan. Alleen formulieren van de ei
 
 ## Het rooster met de hand aanpassen
 
-Alles staat in [`site/rooster.json`](site/rooster.json), één match per regel: datum, thuis of uit, tegenstander en naam. Na het opslaan wordt de site vanzelf bijgewerkt. Bij een fout in het bestand blijft de vorige versie online.
+Alles staat in [`site/rooster.json`](site/rooster.json), één match per regel: datum, thuis of uit, tegenstander en naam. `niveau` (reeks) en `psd` (nummer van de match in ProSoccerData) zijn optioneel. Zonder nummer opent de startpagina. Na het opslaan wordt de site vanzelf bijgewerkt. Bij een fout in het bestand blijft de vorige versie online.
 
 ## Agenda
 

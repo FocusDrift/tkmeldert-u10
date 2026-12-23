@@ -37,6 +37,7 @@ window.addEventListener('popstate', e => {
 
 const badge = (toon, tekst) => `<span class="badge ${toon}">${tekst}</span>`;
 const plaats = m => (m.plaats === 'thuis' ? badge('thuis', 'Thuis') : badge('uit', 'Uit'));
+const niveau = m => (m.niveau ? `<span class="niveau">${esc(m.niveau)}</span>` : '');
 const datumBlok = d => `<span class="datum"><span class="streep"></span><span><small>${maandKort(d)}</small><b>${dag(d)}</b></span></span>`;
 const knop = (actie, tekst, klas = '', extra = '') => `<button type="button" id="${actie}" class="knop ${klas}" data-actie="${actie}" ${extra}>${tekst}</button>`;
 const tabs = (actie, items, waarde) => `<div class="tabs" role="tablist">${items.map(([v, t]) =>
@@ -44,6 +45,8 @@ const tabs = (actie, items, waarde) => `<div class="tabs" role="tablist">${items
 const AGENDA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>';
 const PIJLEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 const wisselKnop = (m, klas, tekst) => `<button type="button" id="wissel-${m.datum}" class="${klas}" data-actie="wissel" data-waarde="${m.datum}" aria-label="${tekst}, ${esc(m.naam)} op ${lang(m.datum)}">${PIJLEN}${tekst}</button>`;
+// Uur en adres staan enkel in de club-app. Elke ouder meldt daar zelf aan.
+const psd = m => 'https://tkmeldert.prosoccerdata.com/' + (m.psd ? 'dashboard?id=' + Number(m.psd) + '&amp;type=game' : '');
 const komend = () => rooster.matchen.filter(m => m.datum >= nu);
 const match = d => rooster.matchen.find(m => m.datum === d);
 
@@ -59,12 +62,12 @@ function thuisblad() {
   const [eerst, ...rest] = lijst;
   const maanden = Map.groupBy ? Map.groupBy(rest, m => maand(m.datum)) : rest.reduce((g, m) => g.set(maand(m.datum), [...(g.get(maand(m.datum)) ?? []), m]), new Map());
   const meta = m => (m.plaats === 'thuis' ? 'Thuis, ' : 'Uit, ') + esc(m.tegen);
-  const rij = m => `<li>${datumBlok(m.datum)}<button type="button" id="beurt-${m.datum}" class="tekst open" data-actie="beurt" data-waarde="${m.datum}"><span class="naamrij"><strong class="naam groen">${esc(m.naam)} <span aria-hidden="true">›</span></strong>${m.gewisseld ? badge('groen', 'Gewisseld') : ''}</span><span class="meta">${meta(m)}</span></button>${wisselKnop(m, 'wissel', 'Wissel')}</li>`;
+  const rij = m => `<li>${datumBlok(m.datum)}<button type="button" id="beurt-${m.datum}" class="tekst open" data-actie="beurt" data-waarde="${m.datum}"><span class="naamrij"><strong class="naam groen">${esc(m.naam)} <span aria-hidden="true">›</span></strong>${niveau(m)}${m.gewisseld ? badge('groen', 'Gewisseld') : ''}</span><span class="meta">${meta(m)}</span></button>${wisselKnop(m, 'wissel', 'Wissel')}</li>`;
   const gespeeld = rooster.matchen.filter(m => m.datum < nu).reverse();
 
   const roosterTab = `${lijst.length ? knop('agenda', AGENDA + 'Zet in mijn agenda', 'klein breed') : ''}${[...maanden].map(([t, r]) => `<section><h2>${t}</h2><ul class="kaart">${r.map(rij).join('')}</ul></section>`).join('')}
     ${knop('gespeeld', st.open ? 'Verberg gespeelde matchen' : 'Toon gespeelde matchen', 'klein breed', `aria-expanded="${st.open}"`)}
-    ${st.open ? `<ul class="gespeeld">${gespeeld.map(m => `<li><b>${kort(m.datum)}</b><span>${esc(m.tegen)}</span><strong>${m.naam ? esc(m.naam) : 'niet bekend'}</strong></li>`).join('')}</ul>` : ''}`;
+    ${st.open ? `<ul class="gespeeld">${gespeeld.map(m => `<li><b>${kort(m.datum)}</b><span>${esc(m.tegen)} ${niveau(m)}</span><strong>${m.naam ? esc(m.naam) : 'niet bekend'}</strong></li>`).join('')}</ul>` : ''}`;
 
   const beurtenTab = `<div class="legende"><span><i class="blok vol"></i>Achter de rug</span><span><i class="blok"></i>Op de planning</span></div>
     <ul class="kaart">${rooster.spelers.map(n => {
@@ -79,7 +82,8 @@ function thuisblad() {
     ${st.beheer ? `<div class="beheerbalk"><span><strong>Beheer staat aan.</strong> Jij kan een wissel bevestigen.</span><button type="button" id="beheer-uit" class="link" data-actie="beheer-uit">Sluiten</button></div>` : ''}
     <section class="held">${eerst ? `<div class="eyebrow">Volgende match</div>
       <div><div class="groot">${esc(eerst.naam)}</div><p>brengt fruit mee en wast de truitjes.</p></div>
-      <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}</div><div class="meta">${esc(eerst.tegen)}</div></div>${plaats(eerst)}</div>
+      <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}</div><div class="meta">${esc(eerst.tegen)} ${niveau(eerst)}</div></div>${plaats(eerst)}</div>
+      <a class="licht" id="psd" href="${psd(eerst)}" target="_blank" rel="noopener">Uur en adres in ProSoccerData</a>
       <button type="button" id="beurt-${eerst.datum}" class="knop breed" data-actie="beurt" data-waarde="${eerst.datum}">Wat doe ik bij mijn beurt?</button>
       ${wisselKnop(eerst, 'knop attentie breed', 'Kan je niet? Wissel')}`
     : `<div class="eyebrow">Volgende match</div><div class="groot">Nog niets</div><p>Er staan geen matchen meer in het rooster.</p>`}</section>
@@ -160,7 +164,8 @@ function beurt() {
   const m = match(st.datum);
   const v = terugTegen(rooster, m.datum);
   const stap = (n, titel, wanneer, lijst) => `<li><span class="nr">${n}</span><div><h2>${titel}</h2><p class="wanneer">${wanneer}</p><ul>${lijst.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`;
-  return `${kopTerug('Jouw beurt')}<div class="stap"><div class="matchrij">${datumBlok(m.datum)}<div class="tekst"><strong class="naam">${esc(m.naam)}</strong><div class="meta">${esc(m.tegen)}</div></div>${plaats(m)}</div>
+  return `${kopTerug('Jouw beurt')}<div class="stap"><div class="matchrij">${datumBlok(m.datum)}<div class="tekst"><strong class="naam">${esc(m.naam)}</strong><div class="meta">${esc(m.tegen)} ${niveau(m)}</div></div>${plaats(m)}</div>
+    <div class="kaart psd"><div class="tekst"><strong>Uur en adres</strong><span class="meta">Staan in ProSoccerData</span></div><a class="knop klein" id="psd" href="${psd(m)}" target="_blank" rel="noopener">Open PSD</a></div>
     <ol class="kaart stappenlijst">
       ${stap(1, 'Breng fruit mee', lang(m.datum), afspraken.fruit)}
       ${stap(2, 'Was de truitjes', 'Neem de zak na de match mee naar huis', afspraken.was)}
