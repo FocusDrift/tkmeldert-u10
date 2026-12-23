@@ -24,8 +24,12 @@ export async function meld(sleutel, instellingen, tekst) {
   };
   let naar = await instellingen.get('telegram', { type: 'json' });
   if (!naar) {
-    const start = (await bot('getUpdates', { allowed_updates: ['message'] })).find(u => u.message?.chat.type === 'private');
-    if (!start) throw new Error('De bot is nog door niemand gestart.');
+    const berichten = await bot('getUpdates', { allowed_updates: ['message'] });
+    const start = berichten.find(u => u.message?.chat.type === 'private');
+    if (!start) {
+      const [wie, haak] = await Promise.all([bot('getMe', {}), bot('getWebhookInfo', {})]);
+      throw new Error('Geen startbericht. Naam klopt: ' + (wie.first_name === 'U10 Wissels') + ', berichten: ' + berichten.length + ', webhook: ' + Boolean(haak.url) + ', wachtend: ' + haak.pending_update_count);
+    }
     naar = { chat: start.message.chat.id };
     await instellingen.setJSON('telegram', naar);
   }
