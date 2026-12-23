@@ -1,6 +1,6 @@
 {
-  "fruit": ["[hoeveel stuks, voor hoeveel spelers]", "[gesneden of heel, in welke doos]"],
-  "was": ["[op hoeveel graden]", "[droogkast of niet]", "[hoeveel truitjes er in de zak zitten]"],
-  "terug": "[aan wie of waar je de zak afgeeft]",
-  "einde": "[afspraak voor het einde van het seizoen]"
+  "fruit": ["Voor de spelers, tijdens de pauzes", "Vaak een mix: banaan, appel, appelsien, druiven", "Liefst al gesneden, dan kunnen ze meteen eten"],
+  "was": ["Binnenstebuiten, op maximaal 30 graden", "Laag toerental, zonder wasverzachter", "Niet in de droogkast, wel aan de lucht drogen"],
+  "terug": ["Geef ze af aan de trainer of assistent-trainer"],
+  "slot": "Dit zijn tips. Welk fruit je kiest, beslis je zelf."
 }

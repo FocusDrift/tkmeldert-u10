@@ -1,4 +1,4 @@
-import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, bericht, vraag, plek, terugTegen } from './rooster.js?v=1';
+import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, bericht, vraag, terugTegen } from './rooster.js?v=1';
 
 import { bestand, beurtenVan, googleBeurt, googleAbonnement } from './agenda.js?v=1';
 
@@ -159,8 +159,8 @@ function beurt() {
     <ol class="kaart stappenlijst">
       ${stap(1, 'Breng fruit mee', lang(m.datum), afspraken.fruit)}
       ${stap(2, 'Was de truitjes', 'Neem de zak na de match mee naar huis', afspraken.was)}
-      ${stap(3, 'Truitjes terug', v ? `Tegen ${lang(v.datum)}` : 'Dit is de laatste match in het rooster', v ? [`Match ${plek(v)}`, afspraken.terug] : [afspraken.einde])}
-    </ol></div>
+      ${stap(3, 'Truitjes terug', v ? `Op een training vóór ${lang(v.datum)}` : 'Op de volgende training', afspraken.terug)}
+    </ol><p>${esc(afspraken.slot)}</p></div>
     <div class="actie">${wisselKnop(m, 'knop attentie breed', 'Kan je niet? Wissel')}</div>`;
 }
 

@@ -59,7 +59,7 @@ test('truitjes terug tegen de volgende match', () => {
   assert.equal(terugTegen(r, '2027-01-23'), undefined);
   const verplaatst = { matchen: [r.matchen[3], { ...r.matchen[4], datum: '2027-01-20' }] };
   assert.equal(terugTegen(verplaatst, '2027-01-09').datum, '2027-01-20');
-  assert.match(ics(r, 'Dirk', 'x').replace(/\r\n /g, ''), /was de truitjes\.\\nRooster/);
+  assert.match(ics(r, 'Dirk', 'x').replace(/\r\n /g, ''), /terug op de volgende training\.\\nRooster/);
 });
 test('datum in Belgische tijd', () => {
   assert.equal(vandaag(new Date('2027-01-09T23:30:00Z')), '2027-01-10');

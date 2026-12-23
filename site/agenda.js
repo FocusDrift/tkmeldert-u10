@@ -7,7 +7,7 @@ export const beurtenVan = (rooster, naam) => rooster.matchen.filter(m => m.naam 
 const kaal = d => d.replaceAll('-', '');
 const plus = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const uitleg = m => 'Match ' + plek(m) + '. Breng fruit mee en was de truitjes.';
-const terug = (rooster, m) => { const v = terugTegen(rooster, m.datum); return v ? ' Truitjes terug tegen ' + lang(v.datum) + '.' : ''; };
+const terug = (rooster, m) => { const v = terugTegen(rooster, m.datum); return ' Geef ze gewassen terug op ' + (v ? 'een training vóór ' + lang(v.datum) : 'de volgende training') + '.'; };
 
 // 18 uur Belgische tijd, als UTC. Houdt rekening met zomertijd.
 const avond = d => {

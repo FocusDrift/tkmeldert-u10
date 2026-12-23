@@ -13,7 +13,7 @@ export const lang = d => DAG[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + dag
 export const beurten = n => (n === 1 ? '1 beurt' : n + ' beurten');
 export const plek = m => (m.plaats === 'thuis' ? 'thuis tegen ' : 'uit bij ') + m.tegen;
 
-// De truitjes moeten terug zijn tegen de eerstvolgende match. Na de laatste match is er geen.
+// De truitjes gaan terug op een training vóór de eerstvolgende match. Na de laatste match is er geen.
 export const terugTegen = (rooster, datum) => rooster.matchen.find(m => m.datum > datum);
 
 // Vandaag in Belgische tijd, als JJJJ-MM-DD.
