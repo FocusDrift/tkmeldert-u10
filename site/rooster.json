@@ -1,5 +1,5 @@
 {
-  "spelers": ["Achil", "Boris", "Estelle", "Eymen", "Georges", "Jasper", "Korneel", "Lars", "Liam", "Mans", "Maurice", "Mauritz", "Ryan", "Viktor"],
+  "spelers": ["Achil", "Boris", "Estelle", "Eymen", "Georges", "Jasper", "Korneel", "Lars", "Liam", "Malik", "Mans", "Maurice", "Mauritz", "Ryan", "Viktor"],
   "matchen": [
     { "datum": "2026-08-22", "plaats": "uit", "tegen": "Eendracht Elene-Grotenberge", "naam": "Estelle" },
     { "datum": "2026-08-29", "plaats": "uit", "tegen": "K Hoger Op Wolvertem Merchtem", "naam": "Jasper" },
@@ -26,13 +26,13 @@
     { "datum": "2027-01-30", "plaats": "thuis", "tegen": "KSC Grimbergen", "naam": "Mans", "niveau": "Provinciaal 2", "psd": 9221 },
     { "datum": "2027-02-13", "plaats": "uit", "tegen": "K Londerzeel SK", "naam": "Ryan", "niveau": "Provinciaal 2", "psd": 9222 },
     { "datum": "2027-02-20", "plaats": "uit", "tegen": "K Rupel Boom FC", "naam": "Eymen", "niveau": "Provinciaal 2", "psd": 9223 },
-    { "datum": "2027-02-27", "plaats": "thuis", "tegen": "K Schelle Sport", "naam": "Viktor", "niveau": "Provinciaal 2", "psd": 9216 },
+    { "datum": "2027-02-27", "plaats": "thuis", "tegen": "K Schelle Sport", "naam": "Malik", "niveau": "Provinciaal 2", "psd": 9216 },
     { "datum": "2027-03-06", "plaats": "thuis", "tegen": "Voetbalacademie Temse", "naam": "Georges", "niveau": "Provinciaal 2", "psd": 9224 },
     { "datum": "2027-03-13", "plaats": "uit", "tegen": "Eendracht Mazenzele Opwijk", "naam": "Maurice", "niveau": "Provinciaal 2", "psd": 9225 },
     { "datum": "2027-03-20", "plaats": "thuis", "tegen": "KFC Eppegem", "naam": "Achil", "niveau": "Provinciaal 2", "psd": 9226 },
-    { "datum": "2027-04-03", "plaats": "uit", "tegen": "KSC Grimbergen", "naam": "Jasper", "niveau": "Provinciaal 2", "psd": 9227 },
+    { "datum": "2027-04-03", "plaats": "uit", "tegen": "KSC Grimbergen", "naam": "Viktor", "niveau": "Provinciaal 2", "psd": 9227 },
     { "datum": "2027-04-10", "plaats": "thuis", "tegen": "K Londerzeel SK", "naam": "Estelle", "niveau": "Provinciaal 2", "psd": 9228 },
-    { "datum": "2027-04-17", "plaats": "thuis", "tegen": "K Rupel Boom FC", "naam": "Korneel", "niveau": "Provinciaal 2", "psd": 9229 },
+    { "datum": "2027-04-17", "plaats": "thuis", "tegen": "K Rupel Boom FC", "naam": "Malik", "niveau": "Provinciaal 2", "psd": 9229 },
     { "datum": "2027-04-24", "plaats": "uit", "tegen": "K Schelle Sport", "naam": "Mauritz", "niveau": "Provinciaal 2", "psd": 9217 }
   ]
 }
