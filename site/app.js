@@ -1,14 +1,17 @@
-import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, bericht, vraag, terugTegen } from './rooster.js?v=1';
+import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, pasToe, bericht, vraag, terugTegen } from './rooster.js?v=1';
 
 import { bestand, beurtenVan, googleBeurt, googleAbonnement } from './agenda.js?v=1';
 
 // Vast, zodat bevestigen ook werkt op een eigen domeinnaam.
 const REPO = 'FocusDrift/tkmeldert-u10';
+// Kleine dienst die aangevraagde wissels bewaart. Goedkeuren gaat altijd via het formulier hieronder.
+const DIENST = 'https://DIENST.netlify.app/aanvragen';
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 let rooster;
 let afspraken; // teksten uit afspraken.json
+let aanvragen; // undefined: nog niet geladen, null: niet bereikbaar
 let nu = vandaag();
 const st = { scherm: 'rooster', beheer: false, tab: 'rooster', open: false, datum: '', wijze: 'vervang', keuze: '', ruil: '', kopie: '', gelukt: false, laat: false, kind: '', toestel: '' };
 const LINK = location.origin + location.pathname;
@@ -58,6 +61,31 @@ function wijzigingen() {
   return [{ datum: cur.datum, van: cur.naam, naar: ander.naam }, { datum: ander.datum, van: ander.naam, naar: cur.naam }];
 }
 
+// Enkel aanvragen die nog kloppen met het rooster. Een goedgekeurde wissel verdwijnt zo vanzelf.
+const past = w => { try { pasToe(rooster, w); return w.every(x => x.datum >= nu); } catch { return false; } };
+const verborgen = () => { try { return JSON.parse(localStorage.getItem('verborgen')) ?? []; } catch { return []; } };
+const open = () => (aanvragen ?? []).filter(a => past(a.wissel) && !verborgen().includes(a.id));
+const moment = t => new Intl.DateTimeFormat('nl-BE', { timeZone: 'Europe/Brussels', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)).replace(' om ', ', ');
+
+async function laadAanvragen() {
+  try {
+    const r = await fetch(DIENST, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(r.status);
+    aanvragen = await r.json();
+  } catch { aanvragen = null; }
+  if (st.scherm === 'rooster' && st.beheer) teken();
+}
+
+function aanvraagLijst() {
+  const lijst = open();
+  const kaart = ({ id, tijd, wissel: w }) => `<li class="kaart nazicht"><div><strong class="naam">${esc(w[0].van)} ${w.length === 2 ? 'ruilt met' : 'vraagt'} ${esc(w[0].naar)}</strong><div class="meta">Gevraagd op ${moment(tijd)}</div></div>
+    <ul class="wordtlijst">${w.map(x => `<li><b>${kort(x.datum)}</b><span><s>${esc(x.van)}</s> wordt <strong>${esc(x.naar)}</strong></span></li>`).join('')}</ul>
+    <div class="knoppen"><a class="knop vol" href="${esc(formulier(w))}" data-actie="keur" data-waarde="${esc(id)}" target="_blank" rel="noopener">Goedkeuren</a><button type="button" id="weg-${esc(id)}" class="knop" data-actie="weg" data-waarde="${esc(id)}">Verberg</button></div></li>`;
+  return `<section class="aanvragen"><h2>Aangevraagde wissels${lijst.length ? ` <span class="badge thuis">${lijst.length}</span>` : ''}</h2>
+    ${aanvragen === undefined ? '<p>De aanvragen worden geladen.</p>' : aanvragen === null ? '<p>De aanvragen zijn nu niet bereikbaar. Kijk in de oudergroep.</p>'
+    : lijst.length ? `<p>Is de andere ouder akkoord in de oudergroep? Keur dan goed.</p><ul>${lijst.map(kaart).join('')}</ul>` : '<p>Er zijn geen open aanvragen.</p>'}</section>`;
+}
+
 function thuisblad() {
   const lijst = komend();
   const [eerst, ...rest] = lijst;
@@ -80,7 +108,7 @@ function thuisblad() {
 
   return `<header class="kop"><img src="logo.png" alt="THOR Kokerij Meldert" width="60" height="51"><div><div class="eyebrow oranje">TK Meldert U10</div><h1>Fruit &amp; was</h1></div></header>
     <div class="clubstreep"></div>
-    ${st.beheer ? `<div class="beheerbalk"><span><strong>Beheer staat aan.</strong> Jij kan een wissel bevestigen.</span><button type="button" id="beheer-uit" class="link" data-actie="beheer-uit">Sluiten</button></div>` : ''}
+    ${st.beheer ? `<div class="beheerbalk"><span><strong>Beheer staat aan.</strong> Jij kan een wissel bevestigen.</span><button type="button" id="beheer-uit" class="link" data-actie="beheer-uit">Sluiten</button></div>${aanvraagLijst()}` : ''}
     <section class="held">${eerst ? `<div class="eyebrow">Volgende match</div>
       <div><div class="groot">${esc(eerst.naam)}</div><p>brengt fruit mee en wast de truitjes.</p></div>
       <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}</div><div class="meta">${esc(eerst.tegen)} ${niveau(eerst)}</div></div>${plaats(eerst)}</div>
@@ -138,7 +166,7 @@ function nakijken() {
     return `<section class="kaart nazicht"><div><div class="naam">${lang(x.datum)}</div><div class="meta">${m.plaats === 'thuis' ? 'Thuis tegen' : 'Uit bij'} ${esc(m.tegen)}</div></div>
       <div class="vanNaar"><div><span>Was</span><s class="naam">${esc(x.van)}</s></div><div class="wordt"><span>Wordt</span><strong class="naam">${esc(x.naar)}</strong></div></div></section>`;
   }).join('')}<p>${esc(gevolg)}</p>${st.beheer ? '' : `<h2>Bericht voor de oudergroep</h2><div class="bericht" id="bericht">${esc(st.tekst)}</div>`}</div>
-    <div class="actie">${st.beheer ? `<a class="knop vol breed" id="bevestig" data-actie="bevestig" href="${esc(formulier(w))}" target="_blank" rel="noopener">Bevestigen</a>` : `<p class="meta">Er verandert nog niets. De beheerder bevestigt de wissel.</p>
+    <div class="actie">${st.beheer ? `<a class="knop vol breed" id="bevestig" data-actie="bevestig" href="${esc(formulier(w))}" target="_blank" rel="noopener">Bevestigen</a>` : `<p class="meta">Er verandert nog niets. De beheerder ziet je aanvraag en bevestigt de wissel.</p>
     <a class="knop attentie breed" id="stuur" href="https://wa.me/?text=${encodeURIComponent(st.tekst)}" target="_blank" rel="noopener">Vraag het in de oudergroep</a>${kopieerKnop('breed')}`}</div>`;
 }
 
@@ -251,7 +279,8 @@ app.addEventListener('click', async e => {
   switch (el.dataset.actie) {
     case 'tab': return zet({ tab: w });
     case 'gespeeld': return zet({ open: !st.open });
-    case 'beheer': return zet({ beheer: true }, true);
+    case 'beheer': zet({ beheer: true }, true); return laadAanvragen();
+    case 'weg': try { localStorage.setItem('verborgen', JSON.stringify([...verborgen(), w].slice(-50))); } catch { /* geen opslag */ } return teken();
     case 'beheer-uit': return zet({ beheer: false }, true);
     case 'wissel': {
       const kan = komend().filter(m => m.naam !== match(w).naam);
@@ -260,8 +289,9 @@ app.addEventListener('click', async e => {
     case 'wijze': return zet({ wijze: w });
     case 'verder': return zet({ scherm: 'nakijken', tekst: vraag(rooster, wijzigingen(), LINK), kopie: '' }, true);
     case 'terug': return history.back();
+    case 'keur':
     case 'bevestig': {
-      const lijst = wijzigingen();
+      const lijst = w ? aanvragen.find(a => a.id === w).wissel : wijzigingen();
       const tekst = bericht(rooster, lijst, LINK);
       // Even wachten, zodat de link eerst zelf opent.
       setTimeout(() => { zet({ scherm: 'klaar', wissel: lijst, tekst, kopie: '', gelukt: false, laat: false }, true); volgOp(); });
@@ -292,13 +322,14 @@ async function start() {
   st.beheer = location.hash === '#beheer';
   history.replaceState({ ...st }, '', location.href);
   teken();
+  if (st.beheer) laadAanvragen();
 }
 // Staat de pagina nog open van eerder, haal dan het nieuwste rooster op.
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !rooster) return;
   try { rooster = await haal(); } catch { return; }
   nu = vandaag();
-  if (st.scherm === 'rooster') teken();
+  if (st.scherm === 'rooster') { teken(); if (st.beheer) laadAanvragen(); }
   if (st.scherm === 'klaar' && !st.gelukt) { if (isToegepast(rooster, st.wissel)) zet({ gelukt: true }); else volgOp(); }
 });
 start();

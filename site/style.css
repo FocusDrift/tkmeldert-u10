@@ -72,3 +72,6 @@ footer .link{padding:0;color:#fff}
 .over .nazicht{gap:10px}.over p{font-size:16px}
 .uitleg{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:0;font-size:15px;font-weight:600;color:var(--groen-tekst)}.uitleg svg{flex:none;width:24px;height:24px;color:var(--oranje)}.uitleg .speel{fill:#000}
 .video{display:block;width:auto;max-width:100%;height:auto;max-height:72vh;max-height:72dvh;aspect-ratio:9/16;margin:0 auto;background:#000;border-radius:14px}
+.aanvragen{display:flex;flex-direction:column;gap:12px;padding:18px 16px 22px}.aanvragen h2{display:flex;align-items:center;gap:8px}.aanvragen>ul{display:flex;flex-direction:column;gap:12px}.aanvragen .kaart{align-items:stretch}
+.wordtlijst{display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--groen-zacht);border-radius:8px}.wordtlijst li{display:flex;gap:12px}.wordtlijst b{flex:0 0 52px}.wordtlijst s{color:var(--meta)}
+.knoppen{display:flex;gap:10px}.knoppen .knop{padding:0 16px}.knoppen .vol{flex:1}
