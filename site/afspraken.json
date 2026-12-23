@@ -1,6 +1,6 @@
 {
-  "fruit": ["Voor de spelers, tijdens de pauzes", "Vaak een mix: banaan, appel, appelsien, druiven", "Liefst al gesneden, dan kunnen ze meteen eten"],
+  "fruit": ["Voor de spelers, voor tijdens de pauzes", "Welk fruit kies je helemaal zelf: bananen, appels, appelsienen, druiven of iets anders", "Liefst al gesneden", "Ieder doet dit naar eigen vermogen, alles is welkom"],
   "was": ["Binnenstebuiten, op maximaal 30 graden", "Laag toerental, zonder wasverzachter", "Niet in de droogkast, wel aan de lucht drogen"],
   "terug": ["Geef ze af aan de trainer of assistent-trainer"],
-  "slot": "Dit zijn tips. Welk fruit je kiest, beslis je zelf."
+  "slot": "Dit zijn tips, geen vaste regels."
 }
