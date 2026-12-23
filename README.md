@@ -9,7 +9,7 @@ Tik bij je match op **Wissel**, kies wie je wil vragen en stuur het bericht naar
 ## Een wissel bevestigen
 
 1. Open de site en tik onderaan op **Beheer**.
-2. Tik op **Wissel** bij de match, kies een vervanger of een ruil en kijk na.
+2. Tik op **Wissel** bij de match, kies een ruil of een vervanger en kijk na.
 3. Tik op **Bevestigen**. Er opent een ingevuld formulier: verstuur het met de groene knop.
 
 De site past zich daarna binnen enkele minuten aan. Alleen formulieren van de eigenaar van deze repo worden verwerkt.

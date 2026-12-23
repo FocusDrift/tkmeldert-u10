@@ -108,8 +108,8 @@ function kiezen() {
     <div class="kaart">${kan.map(m => keuzeRij('ruil', m.datum, m.datum === st.ruil, m.naam, kort(m.datum) + ', ' + m.tegen)).join('')}</div>`;
   const naar = st.wijze === 'ruil' ? match(st.ruil).naam : st.keuze;
   return `${kopTerug('Wissel regelen')}<div class="stap"><div class="matchrij">${datumBlok(cur.datum)}<div class="tekst"><strong class="naam">${esc(cur.naam)} kan niet</strong><div class="meta">${esc(cur.tegen)}</div></div>${plaats(cur)}</div>
-    ${tabs('wijze', kan.length ? [['vervang', 'Vervanger'], ['ruil', 'Ruilen']] : [['vervang', 'Vervanger']], st.wijze)}
-    <dl class="info"><div><dt>Vervanger</dt><dd>Iemand neemt de beurt over en doet er zo een extra.</dd></div>${kan.length ? '<div><dt>Ruilen</dt><dd>Twee kinderen wisselen van datum. Iedereen houdt evenveel beurten.</dd></div>' : ''}</dl>
+    ${tabs('wijze', kan.length ? [['ruil', 'Ruilen'], ['vervang', 'Vervanger']] : [['vervang', 'Vervanger']], st.wijze)}
+    <dl class="info">${kan.length ? '<div><dt>Ruilen</dt><dd>Twee kinderen wisselen van datum. Dit is het eerlijkst: iedereen houdt evenveel beurten.</dd></div>' : ''}<div><dt>Vervanger</dt><dd>Iemand neemt de beurt over en doet er zo een extra.</dd></div></dl>
     ${st.wijze === 'ruil' ? ruil : vervang}</div>
     <div class="actie">${knop('verder', (st.wijze === 'ruil' ? 'Ruil met ' : 'Kies ') + esc(naar), 'vol breed')}</div>`;
 }
@@ -220,7 +220,7 @@ app.addEventListener('click', async e => {
     case 'beheer-uit': return zet({ beheer: false }, true);
     case 'wissel': {
       const kan = komend().filter(m => m.naam !== match(w).naam);
-      return zet({ scherm: 'wissel', datum: w, wijze: 'vervang', keuze: vervangers(rooster, w, nu)[0].naam, ruil: (kan.find(m => m.datum > w) ?? kan.at(-1))?.datum ?? '' }, true);
+      return zet({ scherm: 'wissel', datum: w, wijze: kan.length ? 'ruil' : 'vervang', keuze: vervangers(rooster, w, nu)[0].naam, ruil: (kan.find(m => m.datum > w) ?? kan.at(-1))?.datum ?? '' }, true);
     }
     case 'wijze': return zet({ wijze: w });
     case 'verder': return zet({ scherm: 'nakijken', tekst: vraag(rooster, wijzigingen(), LINK), kopie: '' }, true);
