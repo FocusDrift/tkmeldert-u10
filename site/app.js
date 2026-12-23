@@ -1,7 +1,7 @@
 import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, bericht } from './rooster.js';
 
-// <eigenaar>.github.io/<repo>/, dus de repo volgt uit het adres van de site.
-const REPO = location.hostname.split('.')[0] + '/' + location.pathname.split('/')[1];
+// Vast, zodat bevestigen ook werkt op een eigen domeinnaam.
+const REPO = 'FocusDrift/tkmeldert-u10';
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
