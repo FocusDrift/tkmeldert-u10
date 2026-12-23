@@ -5,7 +5,7 @@ import { bestand, beurtenVan, googleBeurt, googleAbonnement } from './agenda.js?
 // Vast, zodat bevestigen ook werkt op een eigen domeinnaam.
 const REPO = 'FocusDrift/tkmeldert-u10';
 // Kleine dienst die aangevraagde wissels bewaart. Goedkeuren gaat altijd via het formulier hieronder.
-const DIENST = 'https://DIENST.netlify.app/aanvragen';
+const DIENST = 'https://tkmeldert-u10.netlify.app/aanvragen';
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
@@ -74,6 +74,14 @@ async function laadAanvragen() {
     aanvragen = await r.json();
   } catch { aanvragen = null; }
   if (st.scherm === 'rooster' && st.beheer) teken();
+}
+
+// De aanvraag gaat ook naar de lijst in Beheer. Lukt dat niet, dan blijft het bericht in de oudergroep gewoon werken.
+async function meldAanvraag() {
+  if (st.beheer || st.gemeld) return;
+  let ok = false;
+  try { ok = (await fetch(DIENST, { method: 'POST', keepalive: true, body: JSON.stringify(wijzigingen()) })).ok; } catch { /* geen verbinding */ }
+  if (st.scherm === 'nakijken') zet({ gemeld: ok });
 }
 
 function aanvraagLijst() {
@@ -166,8 +174,8 @@ function nakijken() {
     return `<section class="kaart nazicht"><div><div class="naam">${lang(x.datum)}</div><div class="meta">${m.plaats === 'thuis' ? 'Thuis tegen' : 'Uit bij'} ${esc(m.tegen)}</div></div>
       <div class="vanNaar"><div><span>Was</span><s class="naam">${esc(x.van)}</s></div><div class="wordt"><span>Wordt</span><strong class="naam">${esc(x.naar)}</strong></div></div></section>`;
   }).join('')}<p>${esc(gevolg)}</p>${st.beheer ? '' : `<h2>Bericht voor de oudergroep</h2><div class="bericht" id="bericht">${esc(st.tekst)}</div>`}</div>
-    <div class="actie">${st.beheer ? `<a class="knop vol breed" id="bevestig" data-actie="bevestig" href="${esc(formulier(w))}" target="_blank" rel="noopener">Bevestigen</a>` : `<p class="meta">Er verandert nog niets. De beheerder ziet je aanvraag en bevestigt de wissel.</p>
-    <a class="knop attentie breed" id="stuur" href="https://wa.me/?text=${encodeURIComponent(st.tekst)}" target="_blank" rel="noopener">Vraag het in de oudergroep</a>${kopieerKnop('breed')}`}</div>`;
+    <div class="actie">${st.beheer ? `<a class="knop vol breed" id="bevestig" data-actie="bevestig" href="${esc(formulier(w))}" target="_blank" rel="noopener">Bevestigen</a>` : `<p class="meta" role="status">${st.gemeld ? 'Je aanvraag staat klaar bij de beheerder. Er verandert pas iets na bevestiging.' : 'Er verandert nog niets. De beheerder krijgt je aanvraag ook te zien en bevestigt de wissel.'}</p>
+    <a class="knop attentie breed" id="stuur" data-actie="stuur" href="https://wa.me/?text=${encodeURIComponent(st.tekst)}" target="_blank" rel="noopener">Vraag het in de oudergroep</a>${kopieerKnop('breed')}`}</div>`;
 }
 
 function agenda() {
@@ -227,6 +235,7 @@ function over() {
     ${deel('Privacy', 'Van de kinderen tonen we enkel de voornaam en de beurten. Geen familienamen, telefoonnummers, adressen, foto\'s of redenen van een wissel.',
       'De site gebruikt geen cookies of statistieken en vraagt zoekmachines om haar niet te tonen. Wie de link heeft, kan de site wel openen.',
       'De site draait bij GitHub, dat technische gegevens zoals je IP-adres kan verwerken. Het rooster en eerdere versies ervan zijn daar ook openbaar.',
+      'Vraag je een wissel, dan bewaren we de voornamen, de datums en het tijdstip bij Netlify, zodat de beheerder je aanvraag ziet. Wie de site kent, kan die lijst ook zien. Na de match wissen we je aanvraag.',
       'Links naar WhatsApp en Google Agenda openen een andere dienst, met eigen voorwaarden.')}
     ${deel('Liever niet op de site?', 'Laat het weten in de oudergroep of aan de beheerder. Dan halen we de voornaam van je kind van de site of vervangen we die door een initiaal.')}
     </div>`;
@@ -287,7 +296,7 @@ app.addEventListener('click', async e => {
       return zet({ scherm: 'wissel', datum: w, wijze: kan.length ? 'ruil' : 'vervang', keuze: vervangers(rooster, w, nu)[0].naam, ruil: (kan.find(m => m.datum > w) ?? kan.at(-1))?.datum ?? '' }, true);
     }
     case 'wijze': return zet({ wijze: w });
-    case 'verder': return zet({ scherm: 'nakijken', tekst: vraag(rooster, wijzigingen(), LINK), kopie: '' }, true);
+    case 'verder': return zet({ scherm: 'nakijken', tekst: vraag(rooster, wijzigingen(), LINK), kopie: '', gemeld: false }, true);
     case 'terug': return history.back();
     case 'keur':
     case 'bevestig': {
@@ -304,7 +313,9 @@ app.addEventListener('click', async e => {
     case 'over': return zet({ scherm: 'over' }, true);
     case 'startscherm': return zet({ scherm: 'startscherm' }, true);
     case 'installeer': { const i = installeer; installeer = null; await i.prompt(); return teken(); }
+    case 'stuur': return void setTimeout(meldAanvraag); // de link opent eerst zelf
     case 'kopieer':
+      if (st.scherm === 'nakijken') meldAanvraag();
       try { await navigator.clipboard.writeText(st.scherm === 'agenda' ? document.getElementById('bericht').textContent : st.tekst); zet({ kopie: 'ok' }); }
       catch { zet({ kopie: 'nee' }); getSelection().selectAllChildren(document.getElementById('bericht')); }
       return;

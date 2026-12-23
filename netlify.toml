@@ -1,0 +1,7 @@
+# Netlify bewaart enkel de aangevraagde wissels en toont de testversie. De echte site staat op GitHub Pages.
+[build]
+  command = "node scripts/maak-testversie.mjs"
+  publish = "testsite"
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

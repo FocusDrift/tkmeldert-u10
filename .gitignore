@@ -1,1 +1,4 @@
 site/agenda/
+node_modules/
+.netlify/
+testsite/

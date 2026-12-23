@@ -77,3 +77,13 @@ test('agenda per speler', () => {
   assert.equal(new Set(echt.spelers.map(bestand)).size, echt.spelers.length);
   assert.match(googleBeurt(r, r.matchen[4], 'x'), /dates=20270116%2F20270117/);
 });
+
+test('een aanvraag bevat enkel datums en voornamen uit het rooster', async () => {
+  const { keurVorm } = await import('../netlify/aanvraag.mjs');
+  const r = { spelers: ['An', 'Bo', 'Cas'], matchen: [{ datum: '2027-01-02', naam: 'An' }, { datum: '2027-01-09', naam: 'Bo' }, { datum: '2027-01-16', naam: 'Cas' }] };
+  const ruil = [{ datum: '2027-01-09', van: 'Bo', naar: 'Cas' }, { datum: '2027-01-16', van: 'Cas', naar: 'Bo' }];
+  const goed = keurVorm(r, [{ ...ruil[0], reden: 'ziek' }, ruil[1]], '2027-01-05');
+  assert.deepEqual(goed, { sleutel: '2027-01-09.Bo.Cas_2027-01-16.Cas.Bo', wissel: ruil });
+  for (const fout of [null, {}, [], [null], [...ruil, ruil[0]], [{ datum: '2027-01-02', van: 'An', naar: 'Bo' }], [{ datum: '2027-01-09', van: 'Bo', naar: 'x' }], [ruil[0], ruil[0]], [ruil[0], { datum: '2027-01-16', van: 'Cas', naar: 'An' }]])
+    assert.equal(keurVorm(r, fout, '2027-01-05'), null);
+});
