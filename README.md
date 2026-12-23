@@ -6,6 +6,8 @@ Rooster voor fruit en was, als eenvoudige site zonder server.
 
 Tik bij je match op **Wissel**, kies wie je wil vragen en stuur het bericht naar de oudergroep. Het rooster verandert dan nog niet.
 
+De uitlegvideo (`site/uitleg-wissel.mp4`) toont deze schermen. Verandert het wisselscherm, maak dan ook een nieuwe video.
+
 ## Een wissel bevestigen
 
 1. Open de site en tik onderaan op **Beheer**.

@@ -45,6 +45,7 @@ const tabs = (actie, items, waarde) => `<div class="tabs" role="tablist">${items
 const AGENDA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>';
 const PIJLEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 const wisselKnop = (m, klas, tekst) => `<button type="button" id="wissel-${m.datum}" class="${klas}" data-actie="wissel" data-waarde="${m.datum}" aria-label="${tekst}, ${esc(m.naam)} op ${lang(m.datum)}">${PIJLEN}${tekst}</button>`;
+const UITLEG = `<button type="button" id="uitleg" class="link uitleg" data-actie="uitleg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M9.5 7.2v9.6l7.5-4.8z" class="speel"/></svg>Bekijk hoe het werkt (1 min)</button>`;
 // Uur en adres staan bewust niet op de site.
 const PSD = 'Kijk in ProSoccerData (PSD) voor het officiële adres en startuur.';
 const komend = () => rooster.matchen.filter(m => m.datum >= nu);
@@ -88,7 +89,7 @@ function thuisblad() {
       ${wisselKnop(eerst, 'knop attentie breed', 'Kan je niet? Wissel')}`
     : `<div class="eyebrow">Volgende match</div><div class="groot">Nog niets</div><p>Er staan geen matchen meer in het rooster.</p>`}</section>
     <div class="inhoud">${tabs('tab', [['rooster', 'Rooster'], ['beurten', 'Beurten']], st.tab)}<div class="paneel">${st.tab === 'rooster' ? roosterTab : beurtenTab}</div></div>
-    <footer><div><strong>Kan je niet?</strong> Tik op Wissel bij je match en vraag het in de oudergroep.</div>
+    <footer><div><strong>Kan je niet?</strong> Tik op Wissel bij je match en vraag het in de oudergroep.<br>${UITLEG}</div>
       ${ALS_APP ? '' : `<div><button type="button" id="startscherm" class="link" data-actie="startscherm">Zet deze site op je startscherm</button></div>`}
       <div><button type="button" id="over" class="link" data-actie="over">Over deze site en privacy</button></div>
       <div class="voetrij"><span class="woordmerk">TK <em>Meldert</em></span>${st.beheer ? '' : '<button type="button" id="beheer" class="link" data-actie="beheer">Beheer</button>'}</div></footer>`;
@@ -112,7 +113,7 @@ function kiezen() {
   const ruil = `<p>Met welke match ruilt ${esc(cur.naam)}?</p>
     <div class="kaart">${kan.map(m => keuzeRij('ruil', m.datum, m.datum === st.ruil, m.naam, kort(m.datum) + ', ' + m.tegen)).join('')}</div>`;
   const naar = st.wijze === 'ruil' ? match(st.ruil).naam : st.keuze;
-  return `${kopTerug('Wissel regelen')}<div class="stap"><div class="matchrij">${datumBlok(cur.datum)}<div class="tekst"><strong class="naam">${esc(cur.naam)} kan niet</strong><div class="meta">${esc(cur.tegen)}</div></div>${plaats(cur)}</div>
+  return `${kopTerug('Wissel regelen')}<div class="stap">${UITLEG}<div class="matchrij">${datumBlok(cur.datum)}<div class="tekst"><strong class="naam">${esc(cur.naam)} kan niet</strong><div class="meta">${esc(cur.tegen)}</div></div>${plaats(cur)}</div>
     ${tabs('wijze', kan.length ? [['ruil', 'Ruilen'], ['vervang', 'Vervanger']] : [['vervang', 'Vervanger']], st.wijze)}
     <dl class="info">${kan.length ? '<div><dt>Ruilen</dt><dd>Twee kinderen wisselen van datum. Dit is het eerlijkst: iedereen houdt evenveel beurten.</dd></div>' : ''}<div><dt>Vervanger</dt><dd>Iemand neemt de beurt over en doet er zo een extra.</dd></div></dl>
     ${st.wijze === 'ruil' ? ruil : vervang}</div>
@@ -175,6 +176,21 @@ function beurt() {
     <div class="actie">${wisselKnop(m, 'knop attentie breed', 'Kan je niet? Wissel')}</div>`;
 }
 
+// De video toont het wisselscherm. Verandert dat scherm, maak dan ook een nieuwe video.
+function uitleg() {
+  const stappen = [
+    ['Tik op Wissel', 'De knop staat bij je match in het rooster.'],
+    ['Kies ruilen of een vervanger', 'Ruilen is het eerlijkst: iedereen houdt evenveel beurten.'],
+    ['Vraag het in de oudergroep', 'Je bericht staat al klaar. Een reden geven hoeft niet.'],
+    ['Wacht op een akkoord', 'Er verandert nog niets op de site. Privé afgesproken? Zet het dan ook in de oudergroep.'],
+    ['De beheerder bevestigt', 'Het rooster past zich binnen enkele minuten aan.']
+  ];
+  return `${kopTerug('Zo werkt een wissel')}<div class="stap">
+    <video class="video" src="uitleg-wissel.mp4" poster="uitleg-wissel.jpg" width="1080" height="1920" controls playsinline preload="none" aria-label="Video zonder geluid, de stappen staan hieronder ook als tekst"></video>
+    <p class="meta">Zonder geluid, ongeveer 8 MB. De namen en matchen zijn verzonnen.</p>
+    <ol class="kaart stappenlijst">${stappen.map(([t, u], i) => `<li><span class="nr">${i + 1}</span><div><h2>${t}</h2><p>${u}</p></div></li>`).join('')}</ol></div>`;
+}
+
 function over() {
   const deel = (titel, ...tekst) => `<section class="kaart nazicht"><h2>${titel}</h2>${tekst.map(t => `<p>${t}</p>`).join('')}</section>`;
   return `${kopTerug('Over deze site')}<div class="stap over">
@@ -208,7 +224,7 @@ function klaar() {
 function teken(boven = false) {
   const focus = document.activeElement?.id;
   if (['wissel', 'nakijken', 'beurt'].includes(st.scherm) && !(match(st.datum)?.datum >= nu)) st.scherm = 'rooster';
-  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, beurt, startscherm, over }[st.scherm]();
+  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, beurt, startscherm, over, uitleg }[st.scherm]();
   app.className = st.scherm === 'rooster' ? '' : 'stappen';
   if (boven) { window.scrollTo(0, 0); app.querySelector('h1')?.setAttribute('tabindex', '-1'); app.querySelector('h1')?.focus({ preventScroll: true }); }
   else if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
@@ -254,6 +270,7 @@ app.addEventListener('click', async e => {
     case 'beurt': return zet({ scherm: 'beurt', datum: w }, true);
     case 'agenda': return zet({ scherm: 'agenda', kopie: '', toestel: st.toestel || (IOS ? 'iphone' : ANDROID ? 'android' : 'computer') }, true);
     case 'toestel': return zet({ toestel: w, kopie: '' });
+    case 'uitleg': return zet({ scherm: 'uitleg' }, true);
     case 'over': return zet({ scherm: 'over' }, true);
     case 'startscherm': return zet({ scherm: 'startscherm' }, true);
     case 'installeer': { const i = installeer; installeer = null; await i.prompt(); return teken(); }
