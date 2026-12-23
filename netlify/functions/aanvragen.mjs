@@ -34,13 +34,18 @@ export default async (req, context) => {
   const ok = keurVorm(await r.json(), vraag, nu);
   if (!ok) return new Response(null, { status: 400, headers: kop });
   const bot = Netlify.env.get('TELEGRAM_BOT_TOKEN');
-  const melden = bot && magMelden(await lees(lijst), ok.sleutel);
+  const alles = await lees(lijst);
+  const melden = bot && magMelden(alles, ok.sleutel);
   const tijd = new Date().toISOString();
-  await lijst.setJSON(ok.sleutel, { id: ok.sleutel + '@' + tijd, tijd, wissel: ok.wissel });
+  const id = ok.sleutel + '@' + tijd;
+  // Wanneer er laatst een melding over deze wissel vertrok, enkel gezet als dat lukte.
+  const gemeld = alles.find(a => a.id.startsWith(ok.sleutel + '@'))?.gemeld;
+  await lijst.setJSON(ok.sleutel, { id, tijd, wissel: ok.wissel, gemeld });
   // De aanvraag is bewaard. Lukt de melding niet, dan staat ze nog altijd in de lijst.
   if (melden) {
     const klaar = meld(bot, opslag('instellingen'), meldtekst(ok.wissel, test ? 'https://tkmeldert-u10.netlify.app/' : SITE + '/', test))
-      .then(() => 'verstuurd', e => { console.error('Geen melding:', e.message); return e.message; });
+      .then(async () => { await lijst.setJSON(ok.sleutel, { id, tijd, wissel: ok.wissel, gemeld: tijd }); return 'verstuurd'; })
+      .catch(e => { console.error('Geen melding:', e.message); return e.message; });
     if (test) return Response.json({ melding: await klaar }, { headers: kop });
     context.waitUntil(klaar);
   }

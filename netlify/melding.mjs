@@ -4,7 +4,7 @@ const DAG = 24 * 60 * 60 * 1000;
 
 // Niet twee keer voor dezelfde wissel en hoogstens vijf per dag, want iedereen met de link kan een aanvraag insturen.
 export const magMelden = (alles, sleutel, nu = Date.now()) => {
-  const recent = alles.filter(a => nu - Date.parse(a.tijd) < DAG);
+  const recent = alles.filter(a => a.gemeld && nu - Date.parse(a.gemeld) < DAG);
   return recent.length < 5 && !recent.some(a => a.id.startsWith(sleutel + '@'));
 };
 
@@ -13,7 +13,7 @@ export const meldtekst = (wissel, link, test) => (test ? 'TEST\n' : '') + 'Wisse
   + wissel.map(w => kort(w.datum) + ': ' + w.van + ' wordt ' + w.naar).join('\n')
   + '\n\nGoedkeuren: ' + link + '#beheer';
 
-// De sleutel van de bot staat enkel als geheime instelling bij Netlify. De eerste die de bot start, krijgt de meldingen.
+// De sleutel van de bot staat enkel als geheime instelling bij Netlify. De eerste die de bot start of aanschrijft, krijgt de meldingen.
 export async function meld(sleutel, instellingen, tekst) {
   const bot = async (wat, inhoud) => {
     const r = await fetch('https://api.telegram.org/bot' + sleutel + '/' + wat, {
@@ -24,7 +24,7 @@ export async function meld(sleutel, instellingen, tekst) {
   };
   let naar = await instellingen.get('telegram', { type: 'json' });
   if (!naar) {
-    const start = (await bot('getUpdates', { allowed_updates: ['message'] })).find(u => u.message?.chat.type === 'private' && u.message.text?.startsWith('/start'));
+    const start = (await bot('getUpdates', { allowed_updates: ['message'] })).find(u => u.message?.chat.type === 'private');
     if (!start) throw new Error('De bot is nog door niemand gestart.');
     naar = { chat: start.message.chat.id };
     await instellingen.setJSON('telegram', naar);
