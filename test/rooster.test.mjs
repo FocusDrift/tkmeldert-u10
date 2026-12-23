@@ -21,7 +21,7 @@ test('rooster.json klopt', () => {
   for (const m of echt.matchen) {
     assert.match(m.datum, /^\d{4}-\d\d-\d\d$/);
     assert.ok(['thuis', 'uit'].includes(m.plaats));
-    assert.ok(m.naam === '' || echt.spelers.includes(m.naam), m.datum);
+    assert.ok(['', 'Trainer', ...echt.spelers].includes(m.naam), m.datum); // de trainer telt niet mee als speler
     assert.deepEqual(Object.keys(m).filter(k => !['datum', 'plaats', 'tegen', 'naam', 'gewisseld'].includes(k)), []);
   }
 });
