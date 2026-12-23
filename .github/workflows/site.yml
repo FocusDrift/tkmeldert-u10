@@ -78,7 +78,8 @@ jobs:
           node-version: 24
       - run: node --test
       # Nieuw versienummer, zodat gsm's geen oude en nieuwe bestanden mengen.
-      - run: sed -i "s/?v=1/?v=$GITHUB_RUN_ID/" site/index.html site/app.js
+      - run: node scripts/maak-agenda.mjs
+      - run: sed -i "s/?v=1/?v=$GITHUB_RUN_ID/" site/index.html site/app.js site/agenda.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

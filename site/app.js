@@ -1,5 +1,7 @@
 import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, bericht, vraag } from './rooster.js?v=1';
 
+import { bestand, beurtenVan, googleBeurt, googleAbonnement } from './agenda.js?v=1';
+
 // Vast, zodat bevestigen ook werkt op een eigen domeinnaam.
 const REPO = 'FocusDrift/tkmeldert-u10';
 const app = document.getElementById('app');
@@ -7,7 +9,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 
 let rooster;
 let nu = vandaag();
-const st = { scherm: 'rooster', beheer: false, tab: 'rooster', open: false, datum: '', wijze: 'vervang', keuze: '', ruil: '', kopie: '', gelukt: false, laat: false };
+const st = { scherm: 'rooster', beheer: false, tab: 'rooster', open: false, datum: '', wijze: 'vervang', keuze: '', ruil: '', kopie: '', gelukt: false, laat: false, kind: '', toestel: '' };
+const LINK = location.origin + location.pathname;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/.test(navigator.userAgent);
+const ALS_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installeer; // Android biedt een echte installatieknop aan
 
 const haal = async () => {
   const r = await fetch('rooster.json?t=' + Date.now(), { cache: 'no-store' });
@@ -33,6 +40,7 @@ const datumBlok = d => `<span class="datum"><span class="streep"></span><span><s
 const knop = (actie, tekst, klas = '', extra = '') => `<button type="button" id="${actie}" class="knop ${klas}" data-actie="${actie}" ${extra}>${tekst}</button>`;
 const tabs = (actie, items, waarde) => `<div class="tabs" role="tablist">${items.map(([v, t]) =>
   `<button type="button" role="tab" id="${actie}-${v}" aria-selected="${v === waarde}" data-actie="${actie}" data-waarde="${v}">${t}</button>`).join('')}</div>`;
+const AGENDA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>';
 const PIJLEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 const wisselKnop = (m, klas, tekst) => `<button type="button" id="wissel-${m.datum}" class="${klas}" data-actie="wissel" data-waarde="${m.datum}" aria-label="${tekst}, ${esc(m.naam)} op ${lang(m.datum)}">${PIJLEN}${tekst}</button>`;
 const komend = () => rooster.matchen.filter(m => m.datum >= nu);
@@ -53,7 +61,7 @@ function thuisblad() {
   const rij = m => `<li>${datumBlok(m.datum)}<div class="tekst"><div class="naamrij"><strong class="naam groen">${esc(m.naam)}</strong>${m.gewisseld ? badge('groen', 'Gewisseld') : ''}</div><div class="meta">${meta(m)}</div></div>${wisselKnop(m, 'wissel', 'Wissel')}</li>`;
   const gespeeld = rooster.matchen.filter(m => m.datum < nu).reverse();
 
-  const roosterTab = `${[...maanden].map(([t, r]) => `<section><h2>${t}</h2><ul class="kaart">${r.map(rij).join('')}</ul></section>`).join('')}
+  const roosterTab = `${lijst.length ? knop('agenda', AGENDA + 'Zet in mijn agenda', 'klein breed') : ''}${[...maanden].map(([t, r]) => `<section><h2>${t}</h2><ul class="kaart">${r.map(rij).join('')}</ul></section>`).join('')}
     ${knop('gespeeld', st.open ? 'Verberg gespeelde matchen' : 'Toon gespeelde matchen', 'klein breed', `aria-expanded="${st.open}"`)}
     ${st.open ? `<ul class="gespeeld">${gespeeld.map(m => `<li><b>${kort(m.datum)}</b><span>${esc(m.tegen)}</span><strong>${m.naam ? esc(m.naam) : 'niet bekend'}</strong></li>`).join('')}</ul>` : ''}`;
 
@@ -75,6 +83,7 @@ function thuisblad() {
     : `<div class="eyebrow">Volgende match</div><div class="groot">Nog niets</div><p>Er staan geen matchen meer in het rooster.</p>`}</section>
     <div class="inhoud">${tabs('tab', [['rooster', 'Rooster'], ['beurten', 'Beurten']], st.tab)}<div class="paneel">${st.tab === 'rooster' ? roosterTab : beurtenTab}</div></div>
     <footer><div><strong>Kan je niet?</strong> Tik op Wissel bij je match en vraag het in de oudergroep.</div>
+      ${ALS_APP ? '' : `<div><button type="button" id="startscherm" class="link" data-actie="startscherm">Zet deze site op je startscherm</button></div>`}
       <div class="voetrij"><span class="woordmerk">TK <em>Meldert</em></span>${st.beheer ? '' : '<button type="button" id="beheer" class="link" data-actie="beheer">Beheer</button>'}</div></footer>`;
 }
 
@@ -120,6 +129,34 @@ function nakijken() {
     <a class="knop attentie breed" id="stuur" href="https://wa.me/?text=${encodeURIComponent(st.tekst)}" target="_blank" rel="noopener">Vraag het in de oudergroep</a>${kopieerKnop('breed')}`}</div>`;
 }
 
+function agenda() {
+  const url = LINK + 'agenda/' + bestand(st.kind || rooster.spelers[0]);
+  const plan = beurtenVan(rooster, st.kind).filter(m => m.datum >= nu);
+  const kopieer = klas => knop('kopieer', st.kopie === 'ok' ? 'Gekopieerd' : st.kopie === 'nee' ? 'Selecteer de link zelf' : 'Kopieer link', klas);
+  const uitleg = {
+    iphone: `<p>Je agenda volgt het rooster vanzelf, ook na een wissel. Je krijgt twee dagen vooraf een herinnering.</p>
+      <a class="knop vol breed" id="abonneer" href="${esc(url.replace(/^https?/, 'webcal'))}">Zet in mijn agenda</a>`,
+    android: plan.length ? `<p>Voeg elke beurt toe aan Google Agenda en stel zelf een herinnering in.</p>
+      ${plan.map(m => `<a class="knop vol breed" href="${esc(googleBeurt(m, LINK))}" target="_blank" rel="noopener">${kort(m.datum)} toevoegen</a>`).join('')}
+      <p class="meta">Na een wissel moet je dit zelf aanpassen. Wil je dat het vanzelf gaat? Open deze pagina dan één keer op een computer en kies daar Computer.</p>` : '<p>Er staat nu geen beurt op de planning.</p>',
+    computer: `<p>Je agenda volgt het rooster vanzelf, ook na een wissel. Dat kan tot een dag duren.</p>
+      <a class="knop vol breed" id="google" href="${esc(googleAbonnement(url))}" target="_blank" rel="noopener">Zet in Google Agenda</a>
+      <p>Een andere agenda, zoals Outlook? Kopieer de link en voeg hem daar toe als agenda van het internet.</p><div class="bericht" id="bericht">${esc(url)}</div>${kopieer('breed')}`
+  }[st.toestel];
+  return `${kopTerug('Zet in mijn agenda')}<div class="stap"><h2>Wie is je kind?</h2>
+    <div class="namen">${rooster.spelers.map(n => `<label><input type="radio" name="kind" id="kind-${esc(n)}" value="${esc(n)}" ${n === st.kind ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>
+    ${st.kind ? `<p>${plan.length ? `<strong>${esc(st.kind)}</strong> is aan de beurt op ${plan.map(m => lang(m.datum)).join(' en ')}.` : `<strong>${esc(st.kind)}</strong> heeft nu geen beurt op de planning.`}</p>
+    ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${uitleg}` : ''}</div>`;
+}
+
+function startscherm() {
+  const stappen = (titel, lijst) => `<section class="kaart nazicht"><h2>${titel}</h2><ol>${lijst.map(x => `<li>${x}</li>`).join('')}</ol></section>`;
+  const iphone = stappen('iPhone', ['Open deze site in Safari.', 'Tik op het deelicoon: het vierkant met de pijl omhoog.', 'Kies <strong>Zet op beginscherm</strong>.']);
+  const android = stappen('Android', ['Open deze site in Chrome.', 'Tik op de drie puntjes rechtsboven.', 'Kies <strong>Toevoegen aan startscherm</strong>.']);
+  return `${kopTerug('Op je startscherm')}<div class="stap"><div class="icoonrij"><img src="icoon-192.png" alt="" width="72" height="72"><p>Zo open je het rooster met één tik, net als een app.</p></div>
+    ${installeer ? knop('installeer', 'Zet op mijn startscherm', 'vol breed') : ''}${ANDROID ? android + iphone : iphone + android}</div>`;
+}
+
 function klaar() {
   const w = st.wissel;
   return `<div class="held klaar" role="status">${st.gelukt
@@ -132,7 +169,7 @@ function klaar() {
 function teken(boven = false) {
   const focus = document.activeElement?.id;
   if (['wissel', 'nakijken'].includes(st.scherm) && !(match(st.datum)?.datum >= nu)) st.scherm = 'rooster';
-  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar }[st.scherm]();
+  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, startscherm }[st.scherm]();
   app.className = st.scherm === 'rooster' ? '' : 'stappen';
   if (boven) { window.scrollTo(0, 0); app.querySelector('h1')?.setAttribute('tabindex', '-1'); app.querySelector('h1')?.focus({ preventScroll: true }); }
   else if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
@@ -166,23 +203,28 @@ app.addEventListener('click', async e => {
       return zet({ scherm: 'wissel', datum: w, wijze: 'vervang', keuze: vervangers(rooster, w, nu)[0].naam, ruil: (kan.find(m => m.datum > w) ?? kan.at(-1))?.datum ?? '' }, true);
     }
     case 'wijze': return zet({ wijze: w });
-    case 'verder': return zet({ scherm: 'nakijken', tekst: vraag(rooster, wijzigingen(), location.origin + location.pathname), kopie: '' }, true);
+    case 'verder': return zet({ scherm: 'nakijken', tekst: vraag(rooster, wijzigingen(), LINK), kopie: '' }, true);
     case 'terug': return history.back();
     case 'bevestig': {
       const lijst = wijzigingen();
-      const tekst = bericht(rooster, lijst, location.origin + location.pathname);
+      const tekst = bericht(rooster, lijst, LINK);
       // Even wachten, zodat de link eerst zelf opent.
       setTimeout(() => { zet({ scherm: 'klaar', wissel: lijst, tekst, kopie: '', gelukt: false, laat: false }, true); volgOp(); });
       return;
     }
+    case 'agenda': return zet({ scherm: 'agenda', kopie: '', toestel: st.toestel || (IOS ? 'iphone' : ANDROID ? 'android' : 'computer') }, true);
+    case 'toestel': return zet({ toestel: w, kopie: '' });
+    case 'startscherm': return zet({ scherm: 'startscherm' }, true);
+    case 'installeer': { const i = installeer; installeer = null; await i.prompt(); return teken(); }
     case 'kopieer':
-      try { await navigator.clipboard.writeText(st.tekst); zet({ kopie: 'ok' }); }
+      try { await navigator.clipboard.writeText(st.scherm === 'agenda' ? document.getElementById('bericht').textContent : st.tekst); zet({ kopie: 'ok' }); }
       catch { zet({ kopie: 'nee' }); getSelection().selectAllChildren(document.getElementById('bericht')); }
       return;
     case 'naar-rooster': return zet({ scherm: 'rooster', beheer: true, tab: 'rooster' }, true);
   }
 });
-app.addEventListener('change', e => { if (e.target.type === 'radio') zet({ [e.target.name]: e.target.value }); });
+app.addEventListener('change', e => { if (e.target.type === 'radio') zet({ [e.target.name]: e.target.value, kopie: '' }); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installeer = e; if (st.scherm === 'startscherm') teken(); });
 
 async function start() {
   try { rooster = await haal(); } catch {

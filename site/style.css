@@ -56,3 +56,8 @@ input[type=radio]{flex:0 0 22px;width:22px;height:22px;margin:0;accent-color:var
 .vanNaar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vanNaar>div{display:flex;flex-direction:column;gap:4px;padding:12px;background:var(--verzonken);border-radius:8px;font-size:14px;color:var(--meta)}.vanNaar .naam{font-size:22px;overflow-wrap:anywhere}.vanNaar .wordt{background:var(--groen-zacht);color:var(--groen-tekst)}.wordt .naam{font-weight:700;color:var(--tekst)}
 .klaar{gap:10px;padding:28px 16px 48px}.klaar h1{font:700 34px/1.05 var(--kop);text-transform:uppercase;letter-spacing:.03em}.klaar p{margin:0;font-size:16px;color:rgba(255,255,255,.86)}.licht{display:inline-flex;align-items:center;min-height:44px;color:#fff}
 .bericht{padding:16px;background:#fff;border:2px solid var(--lijn-sterk);border-radius:14px;white-space:pre-line;overflow-wrap:anywhere}
+.knop.klein svg{width:18px;height:18px;margin-right:9px}
+.namen{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.namen label{position:relative;cursor:pointer}.namen input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.namen span{display:flex;align-items:center;justify-content:center;min-height:44px;background:#fff;border:2px solid var(--lijn-sterk);border-radius:8px;font:600 15px/1 var(--kop);text-transform:uppercase;letter-spacing:.03em}
+.namen :checked+span{background:var(--groen-zacht);border-color:var(--groen-tekst)}.namen :focus-visible+span{outline:2px solid var(--oranje);outline-offset:2px}
+.icoonrij{display:flex;align-items:center;gap:14px}.icoonrij img{border:1px solid var(--lijn);border-radius:16px}.stap ol{margin:0;padding-left:20px}.stap ol li+li{margin-top:6px}
+footer .link{padding:0;color:#fff}

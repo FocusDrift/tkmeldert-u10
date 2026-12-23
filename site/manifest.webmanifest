@@ -1,0 +1,16 @@
+{
+  "name": "Fruit & was, TK Meldert U10",
+  "short_name": "Fruit & was",
+  "lang": "nl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icoon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

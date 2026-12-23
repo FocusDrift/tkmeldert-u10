@@ -18,6 +18,10 @@ De site past zich daarna binnen enkele minuten aan. Alleen formulieren van de ei
 
 Alles staat in [`site/rooster.json`](site/rooster.json), één match per regel: datum, thuis of uit, tegenstander en naam. Na het opslaan wordt de site vanzelf bijgewerkt. Bij een fout in het bestand blijft de vorige versie online.
 
+## Agenda
+
+Bij elke publicatie maakt `scripts/maak-agenda.mjs` per speler een agenda (`agenda/<naam>.ics`). Wie daarop geabonneerd is, volgt wissels vanzelf.
+
 ## Privacy
 
 Deze repo en de site zijn openbaar. Gebruik alleen voornamen. Zet nergens familienamen, telefoonnummers, namen van ouders of redenen van afwezigheid, ook niet in een formulier of bij een aanpassing.
