@@ -185,19 +185,23 @@ function agenda() {
   const plan = beurtenVan(rooster, st.kind).filter(m => m.datum >= nu);
   const kopieer = klas => knop('kopieer', st.kopie === 'ok' ? 'Gekopieerd' : st.kopie === 'nee' ? 'Selecteer de link zelf' : 'Kopieer link', klas);
   const uitleg = {
-    iphone: `<p>Je agenda volgt het rooster vanzelf, ook na een wissel. Je krijgt twee dagen vooraf een herinnering.</p>
+    iphone: `<p>Je krijgt twee dagen vooraf een herinnering.</p>
       <a class="knop vol breed" id="abonneer" href="${esc(url.replace(/^https?/, 'webcal'))}">Zet in mijn agenda</a>`,
     android: plan.length ? `<p>Voeg elke beurt toe aan Google Agenda en stel zelf een herinnering in.</p>
-      ${plan.map(m => `<a class="knop vol breed" href="${esc(googleBeurt(rooster, m, LINK))}" target="_blank" rel="noopener">${kort(m.datum)} toevoegen</a>`).join('')}
-      <p class="meta">Na een wissel moet je dit zelf aanpassen. Wil je dat het vanzelf gaat? Open deze pagina dan één keer op een computer en kies daar Computer.</p>` : '<p>Er staat nu geen beurt op de planning.</p>',
-    computer: `<p>Je agenda volgt het rooster vanzelf, ook na een wissel. Dat kan tot een dag duren.</p>
-      <a class="knop vol breed" id="google" href="${esc(googleAbonnement(url))}" target="_blank" rel="noopener">Zet in Google Agenda</a>
+      ${plan.map(m => `<a class="knop vol breed" href="${esc(googleBeurt(rooster, m, LINK))}" target="_blank" rel="noopener">${kort(m.datum)} toevoegen</a>`).join('')}` : '<p>Er staat nu geen beurt op de planning.</p>',
+    computer: `<a class="knop vol breed" id="google" href="${esc(googleAbonnement(url))}" target="_blank" rel="noopener">Zet in Google Agenda</a>
       <p>Een andere agenda, zoals Outlook? Kopieer de link en voeg hem daar toe als agenda van het internet.</p><div class="bericht" id="bericht">${esc(url)}</div>${kopieer('breed')}`
+  }[st.toestel];
+  const naWissel = {
+    iphone: 'Je agenda past zich vanzelf aan zodra de wissel bevestigd is. Dat kan even duren.',
+    android: 'Je agenda past zich niet vanzelf aan. Verwijder de oude beurt en voeg de nieuwe hier toe.</dd><dt>Liever vanzelf?</dt><dd>Open deze pagina één keer op een computer en kies daar Computer. Dan volgt Google Agenda het rooster, ook op je gsm.',
+    computer: 'Je agenda past zich vanzelf aan zodra de wissel bevestigd is. Dat kan tot een dag duren.'
   }[st.toestel];
   return `${kopTerug('Zet in mijn agenda')}<div class="stap"><h2>Wie is je kind?</h2>
     <div class="namen">${rooster.spelers.map(n => `<label><input type="radio" name="kind" id="kind-${esc(n)}" value="${esc(n)}" ${n === st.kind ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>
     ${st.kind ? `<p>${plan.length ? `<strong>${esc(st.kind)}</strong> is aan de beurt op ${plan.map(m => lang(m.datum)).join(' en ')}.` : `<strong>${esc(st.kind)}</strong> heeft nu geen beurt op de planning.`}</p>
-    ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${uitleg}` : ''}</div>`;
+    ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${uitleg}
+    <dl class="info"><dt>Na een wissel</dt><dd>${naWissel}</dd><dt>Gewisseld kort voor de match?</dt><dd>Kijk dan op deze site. Het rooster hier is als eerste juist.</dd></dl>` : ''}</div>`;
 }
 
 function beurt() {
