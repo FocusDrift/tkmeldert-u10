@@ -199,9 +199,9 @@ function agenda() {
   }[st.toestel];
   return `${kopTerug('Zet in mijn agenda')}<div class="stap"><h2>Wie is je kind?</h2>
     <div class="namen">${rooster.spelers.map(n => `<label><input type="radio" name="kind" id="kind-${esc(n)}" value="${esc(n)}" ${n === st.kind ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>
-    ${st.kind ? `<p>${plan.length ? `<strong>${esc(st.kind)}</strong> is aan de beurt op ${plan.map(m => lang(m.datum)).join(' en ')}.` : `<strong>${esc(st.kind)}</strong> heeft nu geen beurt op de planning.`}</p>
-    ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${uitleg}
-    <dl class="info"><dt>Na een wissel</dt><dd>${naWissel}</dd><dt>Gewisseld kort voor de match?</dt><dd>Kijk dan op deze site. Het rooster hier is als eerste juist.</dd></dl>` : ''}</div>`;
+    ${st.kind ? `<p>${plan.length ? `<strong>${esc(st.kind)}</strong> is aan de beurt op ${plan.map(m => lang(m.datum)).join(' en ')}.` : `<strong>${esc(st.kind)}</strong> heeft nu geen beurt op de planning.`}</p>` : ''}
+    ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${st.kind ? uitleg : ''}
+    <dl class="info"><dt>Na een wissel</dt><dd>${naWissel}</dd><dt>Gewisseld kort voor de match?</dt><dd>Kijk dan op deze site. Het rooster hier is als eerste juist.</dd></dl></div>`;
 }
 
 function beurt() {
