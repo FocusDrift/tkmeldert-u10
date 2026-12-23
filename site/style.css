@@ -24,7 +24,6 @@ main{max-width:560px;min-height:100vh;min-height:100dvh;margin:0 auto;display:fl
 .groot{font:700 60px/.95 var(--kop);text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
 .heldvoet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.24)}
 .heldvoet .naam{font-size:18px}.heldvoet .meta{margin-top:3px;font-size:16px;color:rgba(255,255,255,.78)}
-.held .knop{border-color:#fff;color:#fff}
 .inhoud{display:flex;flex-direction:column;gap:20px;padding:16px 16px 28px}
 .paneel{display:flex;flex-direction:column;gap:22px}.paneel section{display:flex;flex-direction:column;gap:6px}
 .tabs{display:flex;gap:20px;border-bottom:1px solid var(--lijn)}
@@ -39,6 +38,8 @@ main{max-width:560px;min-height:100vh;min-height:100dvh;margin:0 auto;display:fl
 .badge.thuis{background:var(--oranje);color:#000}.badge.uit{background:var(--verzonken);color:var(--gedempt)}.badge.groen{padding:2px 8px;font-size:11px;background:var(--groen-zacht)}
 .knop{appearance:none;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;background:transparent;border:2px solid #000;border-radius:8px;font:500 17px/1 var(--kop);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;text-decoration:none;color:#000;cursor:pointer}
 .knop.klein{flex:none;height:44px;padding:0 14px;font-size:14px}.knop.vol{background:#000;color:#fff}.knop.breed{width:100%}
+.knop.attentie{gap:10px;background:var(--oranje);border-color:var(--oranje);color:#000;font-weight:600}.knop svg{width:22px;height:22px}
+.wissel{appearance:none;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:56px;height:52px;padding:0;background:var(--oranje-zacht);border:0;border-radius:8px;font:600 11px/1 var(--kop);text-transform:uppercase;letter-spacing:.06em;color:#000;cursor:pointer}.wissel svg{width:20px;height:20px}
 .gespeeld li{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--lijn);font-size:14px;line-height:1.35;color:var(--meta)}.gespeeld b{flex:0 0 52px}.gespeeld span{flex:1 1 0;min-width:0}.gespeeld strong{font-weight:600}
 .legende{display:flex;gap:18px;font-size:14px;color:var(--meta)}.legende span{display:inline-flex;align-items:center;gap:7px}.legende .blok{width:16px;height:16px}
 .blokken{display:flex;gap:5px}.blok{width:20px;height:20px;border:2px solid var(--groen-tekst);border-radius:4px}.blok.vol{background:var(--groen-tekst)}

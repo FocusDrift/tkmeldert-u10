@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { vervangers, pasToe, alsTekst, bericht, vandaag, lang, isToegepast } from '../site/rooster.js';
+import { vervangers, pasToe, alsTekst, bericht, vraag, vandaag, lang, isToegepast } from '../site/rooster.js';
 import { leesWissel } from '../scripts/verwerk-wissel.mjs';
 
 const tekst = readFileSync(new URL('../site/rooster.json', import.meta.url), 'utf8');
@@ -37,6 +37,11 @@ test('vervanger', () => {
 test('ruil', () => {
   const n = pasToe(r, [{ datum: '2027-01-16', van: 'Ann', naar: 'Dirk' }, { datum: '2027-01-23', van: 'Dirk', naar: 'Ann' }]);
   assert.deepEqual(n.matchen.slice(4).map(m => m.naam), ['Dirk', 'Ann']);
+});
+test('vraag aan de oudergroep', () => {
+  const a = { datum: '2027-01-16', van: 'Ann', naar: 'Dirk' };
+  assert.equal(vraag(r, [a], 'x'), 'Ann kan niet op zaterdag 16 januari (thuis tegen Ploeg 4).\n\nDirk, kan jij fruit en was overnemen?\n\nRooster: x');
+  assert.match(vraag(r, [a, { datum: '2027-01-23', van: 'Dirk', naar: 'Ann' }], 'x'), /Dirk, kunnen we ruilen\? Dan doet Ann fruit en was op zaterdag 23 januari \(uit bij Ploeg 5\)\./);
 });
 test('foute wissels worden geweigerd', () => {
   const d = '2027-01-16';

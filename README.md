@@ -2,7 +2,11 @@
 
 Rooster voor fruit en was, als eenvoudige site zonder server.
 
-## Een wissel regelen
+## Een wissel vragen
+
+Tik bij je match op **Wissel**, kies wie je wil vragen en stuur het bericht naar de oudergroep. Het rooster verandert dan nog niet.
+
+## Een wissel bevestigen
 
 1. Open de site en tik onderaan op **Beheer**.
 2. Tik op **Wissel** bij de match, kies een vervanger of een ruil en kijk na.

@@ -75,6 +75,15 @@ export function bericht(rooster, wijzigingen, link) {
     + '\n\nRooster: ' + link;
 }
 
+// Wat een ouder in de groep vraagt. Er verandert nog niets aan het rooster.
+export function vraag(rooster, [a, b], link) {
+  const m = d => lang(d) + ' (' + plek(rooster.matchen.find(x => x.datum === d)) + ')';
+  return a.van + ' kan niet op ' + m(a.datum) + '.\n\n' + (b
+    ? a.naar + ', kunnen we ruilen? Dan doet ' + a.van + ' fruit en was op ' + m(b.datum) + '.'
+    : a.naar + ', kan jij fruit en was overnemen?')
+    + '\n\nRooster: ' + link;
+}
+
 // Eén match per regel, zodat het bestand makkelijk met de hand aan te passen blijft.
 export const alsTekst = r =>
   '{\n  "spelers": [' + r.spelers.map(s => JSON.stringify(s)).join(', ') + '],\n  "matchen": [\n'
