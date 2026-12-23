@@ -1,0 +1,23 @@
+# Fruit & was
+
+Rooster voor fruit en was, als eenvoudige site zonder server.
+
+## Een wissel regelen
+
+1. Open de site en tik onderaan op **Beheer**.
+2. Tik op **Wissel** bij de match, kies een vervanger of een ruil en kijk na.
+3. Tik op **Bevestigen**. Er opent een ingevuld formulier: verstuur het met de groene knop.
+
+De site past zich daarna binnen enkele minuten aan. Alleen formulieren van de eigenaar van deze repo worden verwerkt.
+
+## Het rooster met de hand aanpassen
+
+Alles staat in [`site/rooster.json`](site/rooster.json), één match per regel: datum, thuis of uit, tegenstander en naam. Na het opslaan wordt de site vanzelf bijgewerkt. Bij een fout in het bestand blijft de vorige versie online.
+
+## Privacy
+
+Deze repo en de site zijn openbaar. Gebruik alleen voornamen. Zet nergens familienamen, telefoonnummers, namen van ouders of redenen van afwezigheid, ook niet in een formulier of bij een aanpassing.
+
+## Testen
+
+`node --test`

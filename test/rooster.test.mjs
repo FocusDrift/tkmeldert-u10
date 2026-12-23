@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { vervangers, pasToe, alsTekst, bericht, vandaag, lang, isToegepast } from '../site/rooster.js';
+import { leesWissel } from '../scripts/verwerk-wissel.mjs';
+
+const tekst = readFileSync(new URL('../site/rooster.json', import.meta.url), 'utf8');
+const echt = JSON.parse(tekst);
+// Vast voorbeeld, zodat de tests blijven kloppen na een echte wissel.
+const r = {
+  spelers: ['Ann', 'Bo', 'Cas', 'Dirk'],
+  matchen: [['2026-09-05', 'Ann'], ['2026-09-12', 'Bo'], ['2026-09-19', ''], ['2027-01-09', 'Cas'], ['2027-01-16', 'Ann'], ['2027-01-23', 'Dirk']]
+    .map(([datum, naam], i) => ({ datum, plaats: i % 2 ? 'uit' : 'thuis', tegen: 'Ploeg ' + i, naam }))
+};
+
+test('rooster.json klopt', () => {
+  const datums = echt.matchen.map(m => m.datum);
+  assert.deepEqual(datums, [...new Set(datums)].sort());
+  for (const s of echt.spelers) assert.match(s, /^\p{L}+$/u, 'alleen voornamen');
+  for (const m of echt.matchen) {
+    assert.match(m.datum, /^\d{4}-\d\d-\d\d$/);
+    assert.ok(['thuis', 'uit'].includes(m.plaats));
+    assert.ok(m.naam === '' || echt.spelers.includes(m.naam), m.datum);
+    assert.deepEqual(Object.keys(m).filter(k => !['datum', 'plaats', 'tegen', 'naam', 'gewisseld'].includes(k)), []);
+  }
+});
+test('opslaan verandert niets aan de rest', () => assert.deepEqual(JSON.parse(alsTekst(echt)), echt));
+test('voorstel: minst beurten eerst, dan langst geleden, buren achteraan', () =>
+  assert.deepEqual(vervangers(r, '2027-01-16', '2026-12-23').map(s => s.naam), ['Bo', 'Dirk', 'Cas']));
+test('vervanger', () => {
+  const w = [{ datum: '2027-01-16', van: 'Ann', naar: 'Bo' }];
+  const n = pasToe(r, w);
+  assert.deepEqual([n.matchen[4].naam, n.matchen[4].gewisseld, r.matchen[4].naam], ['Bo', true, 'Ann']);
+  assert.ok(isToegepast(n, w) && !isToegepast(r, w));
+  assert.match(bericht(r, w, 'https://x'), /^Wissel fruit \+ was\n\nBo neemt over van Ann op zaterdag 16 januari \(thuis tegen Ploeg 4\)\. Bedankt, Bo!\n\nRooster: https:\/\/x$/);
+});
+test('ruil', () => {
+  const n = pasToe(r, [{ datum: '2027-01-16', van: 'Ann', naar: 'Dirk' }, { datum: '2027-01-23', van: 'Dirk', naar: 'Ann' }]);
+  assert.deepEqual(n.matchen.slice(4).map(m => m.naam), ['Dirk', 'Ann']);
+});
+test('foute wissels worden geweigerd', () => {
+  const d = '2027-01-16';
+  for (const w of [null, {}, [], [null], [{ datum: d, van: 'Ann', naar: 'Vreemd' }], [{ datum: d, van: 'Bo', naar: 'Cas' }], [{ datum: '2027-05-01', van: 'Ann', naar: 'Bo' }],
+    [{ datum: d, van: 'Ann', naar: 'Ann' }], [{ datum: d, van: 'Ann', naar: 'Bo' }, { datum: d, van: 'Bo', naar: 'Cas' }], [{ datum: d, van: 'Ann', naar: 'Bo' }, { datum: '2027-01-23', van: 'Dirk', naar: 'Cas' }]])
+    assert.throws(() => pasToe(r, w), Error, JSON.stringify(w));
+});
+test('wissel lezen', () => {
+  assert.deepEqual(leesWissel('x\n\n```json\r\n[{"a":1}]\r\n```\n'), [{ a: 1 }]);
+  for (const t of [null, '', 'hallo', '```json\n{\n```']) assert.throws(() => leesWissel(t), /niet leesbaar/);
+});
+test('datum in Belgische tijd', () => {
+  assert.equal(vandaag(new Date('2027-01-09T23:30:00Z')), '2027-01-10');
+  assert.equal(lang('2027-01-09'), 'zaterdag 9 januari');
+});

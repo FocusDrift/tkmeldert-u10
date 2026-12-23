@@ -1,0 +1,85 @@
+name: Site
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Een bevestigde wissel. Alleen formulieren van de eigenaar van deze repo tellen.
+  wissel:
+    if: github.event_name == 'issues' && github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Wissel ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Rooster aanpassen
+        id: pas
+        env:
+          WISSEL: ${{ github.event.issue.body }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for poging in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node scripts/verwerk-wissel.mjs
+            node --test
+            git commit -q -m "Wissel verwerkt (#$NUMMER)" -- site/rooster.json
+            if git push -q origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - name: Antwoord
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMMER: ${{ github.event.issue.number }}
+          GELUKT: ${{ steps.pas.outcome == 'success' }}
+          FOUT: ${{ steps.pas.outputs.fout }}
+        run: |
+          if [ "$GELUKT" = true ]; then
+            gh issue close "$NUMMER" --comment 'De wissel is verwerkt. De site is binnen enkele minuten aangepast.'
+          else
+            gh issue close "$NUMMER" --reason 'not planned' --comment "De wissel is niet verwerkt. ${FOUT:-Er ging iets mis, probeer het nog eens.}"
+          fi
+
+  publiceer:
+    needs: wissel
+    if: ${{ !cancelled() && (github.event_name != 'issues' || needs.wissel.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
