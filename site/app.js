@@ -78,10 +78,11 @@ async function laadAanvragen() {
 
 // De aanvraag gaat ook naar de lijst in Beheer. Lukt dat niet, dan blijft het bericht in de oudergroep gewoon werken.
 async function meldAanvraag() {
-  if (st.beheer || st.gemeld) return;
+  if (st.beheer) return;
   let ok = false;
   try { ok = (await fetch(DIENST, { method: 'POST', keepalive: true, body: JSON.stringify(wijzigingen()) })).ok; } catch { /* geen verbinding */ }
-  if (st.scherm === 'nakijken') zet({ gemeld: ok });
+  if (st.scherm === 'nakijken') zet({ scherm: 'gevraagd', gemeld: ok }, true);
+  else if (st.scherm === 'gevraagd' && ok) zet({ gemeld: true });
 }
 
 function aanvraagLijst() {
@@ -132,6 +133,7 @@ function thuisblad() {
 }
 
 const kopieerKnop = klas => knop('kopieer', st.kopie === 'ok' ? 'Gekopieerd' : st.kopie === 'nee' ? 'Selecteer de tekst zelf' : 'Kopieer bericht', klas);
+const stuurKnop = klas => `<a class="knop ${klas} breed" id="stuur" data-actie="stuur" href="https://wa.me/?text=${encodeURIComponent(st.tekst)}" target="_blank" rel="noopener">Vraag het in de oudergroep</a>`;
 const kopTerug = t => `<header class="terug"><button type="button" id="terug" data-actie="terug" aria-label="Terug">‹</button><h1>${t}</h1></header>`;
 const keuzeRij = (groep, waarde, gekozen, naam, uitleg) => `<label class="keuze"><input type="radio" name="${groep}" id="${groep}-${esc(waarde)}" value="${esc(waarde)}" ${gekozen ? 'checked' : ''}><span><strong class="naam">${esc(naam)}</strong><span class="meta">${esc(uitleg)}</span></span></label>`;
 
@@ -174,8 +176,8 @@ function nakijken() {
     return `<section class="kaart nazicht"><div><div class="naam">${lang(x.datum)}</div><div class="meta">${m.plaats === 'thuis' ? 'Thuis tegen' : 'Uit bij'} ${esc(m.tegen)}</div></div>
       <div class="vanNaar"><div><span>Was</span><s class="naam">${esc(x.van)}</s></div><div class="wordt"><span>Wordt</span><strong class="naam">${esc(x.naar)}</strong></div></div></section>`;
   }).join('')}<p>${esc(gevolg)}</p>${st.beheer ? '' : `<h2>Bericht voor de oudergroep</h2><div class="bericht" id="bericht">${esc(st.tekst)}</div>`}</div>
-    <div class="actie">${st.beheer ? `<a class="knop vol breed" id="bevestig" data-actie="bevestig" href="${esc(formulier(w))}" target="_blank" rel="noopener">Bevestigen</a>` : `<p class="meta" role="status">${st.gemeld ? 'Je aanvraag staat klaar bij de beheerder. Er verandert pas iets na bevestiging.' : 'Er verandert nog niets. De beheerder krijgt je aanvraag ook te zien en bevestigt de wissel.'}</p>
-    <a class="knop attentie breed" id="stuur" data-actie="stuur" href="https://wa.me/?text=${encodeURIComponent(st.tekst)}" target="_blank" rel="noopener">Vraag het in de oudergroep</a>${kopieerKnop('breed')}`}</div>`;
+    <div class="actie">${st.beheer ? `<a class="knop vol breed" id="bevestig" data-actie="bevestig" href="${esc(formulier(w))}" target="_blank" rel="noopener">Bevestigen</a>` : `<p class="meta" >Er verandert nog niets. De beheerder krijgt je aanvraag ook te zien en bevestigt de wissel.</p>
+    ${stuurKnop('attentie')}${kopieerKnop('breed')}`}</div>`;
 }
 
 function agenda() {
@@ -249,6 +251,16 @@ function startscherm() {
     ${installeer ? knop('installeer', 'Zet op mijn startscherm', 'vol breed') : ''}${ANDROID ? android + iphone : iphone + android}</div>`;
 }
 
+// Na het vragen. De site weet niet of het bericht echt verstuurd is, dus dat staat er ook niet.
+function gevraagd() {
+  return `<div class="held klaar" role="status">${st.gemeld
+    ? '<div class="eyebrow">Aanvraag ontvangen</div><h1>De beheerder ziet je aanvraag</h1><p>Het rooster past zich aan zodra de beheerder de wissel goedkeurt.</p>'
+    : '<div class="eyebrow">Nog niet bij de beheerder</div><h1>Zet het in de oudergroep</h1><p>De site kon je aanvraag niet doorgeven. Via het bericht in de oudergroep komt het ook in orde.</p>'}</div>
+    <div class="stap"><h2>Staat je vraag al in de oudergroep?</h2><p>De andere ouder moet nog akkoord gaan. Nog niet verstuurd? Doe het dan hier.</p>
+    ${stuurKnop('')}${kopieerKnop('breed')}</div>
+    <div class="actie">${knop('sluit', 'Naar het rooster', 'vol breed')}</div>`;
+}
+
 function klaar() {
   const w = st.wissel;
   return `<div class="held klaar" role="status">${st.gelukt
@@ -260,8 +272,8 @@ function klaar() {
 
 function teken(boven = false) {
   const focus = document.activeElement?.id;
-  if (['wissel', 'nakijken', 'beurt'].includes(st.scherm) && !(match(st.datum)?.datum >= nu)) st.scherm = 'rooster';
-  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, beurt, startscherm, over, uitleg }[st.scherm]();
+  if (['wissel', 'nakijken', 'gevraagd', 'beurt'].includes(st.scherm) && !(match(st.datum)?.datum >= nu)) st.scherm = 'rooster';
+  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, gevraagd, klaar, agenda, beurt, startscherm, over, uitleg }[st.scherm]();
   app.className = st.scherm === 'rooster' ? '' : 'stappen';
   if (boven) { window.scrollTo(0, 0); app.querySelector('h1')?.setAttribute('tabindex', '-1'); app.querySelector('h1')?.focus({ preventScroll: true }); }
   else if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
@@ -315,10 +327,10 @@ app.addEventListener('click', async e => {
     case 'installeer': { const i = installeer; installeer = null; await i.prompt(); return teken(); }
     case 'stuur': return void setTimeout(meldAanvraag); // de link opent eerst zelf
     case 'kopieer':
-      if (st.scherm === 'nakijken') meldAanvraag();
-      try { await navigator.clipboard.writeText(st.scherm === 'agenda' ? document.getElementById('bericht').textContent : st.tekst); zet({ kopie: 'ok' }); }
+      try { await navigator.clipboard.writeText(st.scherm === 'agenda' ? document.getElementById('bericht').textContent : st.tekst); zet({ kopie: 'ok' }); if (st.scherm === 'nakijken') meldAanvraag(); }
       catch { zet({ kopie: 'nee' }); getSelection().selectAllChildren(document.getElementById('bericht')); }
       return;
+    case 'sluit': return zet({ scherm: 'rooster', tab: 'rooster' }, true);
     case 'naar-rooster': return zet({ scherm: 'rooster', beheer: true, tab: 'rooster' }, true);
   }
 });
