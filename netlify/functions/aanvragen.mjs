@@ -7,7 +7,7 @@ const SITE = 'https://u10.firstservices.be';
 export default async req => {
   // De testversie heeft een eigen lijst.
   const test = new URL(req.url).pathname === '/aanvragen-test';
-  const lijst = getStore({ name: test ? 'test' : 'live', consistency: 'strong' });
+  const lijst = getStore({ name: test ? 'test' : 'live', region: 'eu-central-1', consistency: 'strong' });
   const kop = { 'cache-control': 'no-store', 'access-control-allow-origin': SITE, 'x-robots-tag': 'noindex' };
   const nu = vandaag();
 
