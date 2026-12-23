@@ -1,0 +1,6 @@
+{
+  "fruit": ["[hoeveel stuks, voor hoeveel spelers]", "[gesneden of heel, in welke doos]"],
+  "was": ["[op hoeveel graden]", "[droogkast of niet]", "[hoeveel truitjes er in de zak zitten]"],
+  "terug": "[aan wie of waar je de zak afgeeft]",
+  "einde": "[afspraak voor het einde van het seizoen]"
+}

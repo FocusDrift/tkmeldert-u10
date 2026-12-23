@@ -1,4 +1,4 @@
-import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, bericht, vraag } from './rooster.js?v=1';
+import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, bericht, vraag, plek, terugTegen } from './rooster.js?v=1';
 
 import { bestand, beurtenVan, googleBeurt, googleAbonnement } from './agenda.js?v=1';
 
@@ -8,6 +8,7 @@ const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 let rooster;
+let afspraken; // teksten uit afspraken.json
 let nu = vandaag();
 const st = { scherm: 'rooster', beheer: false, tab: 'rooster', open: false, datum: '', wijze: 'vervang', keuze: '', ruil: '', kopie: '', gelukt: false, laat: false, kind: '', toestel: '' };
 const LINK = location.origin + location.pathname;
@@ -16,9 +17,9 @@ const ANDROID = /Android/.test(navigator.userAgent);
 const ALS_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installeer; // Android biedt een echte installatieknop aan
 
-const haal = async () => {
-  const r = await fetch('rooster.json?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw new Error('rooster ' + r.status);
+const haal = async (bestand = 'rooster.json') => {
+  const r = await fetch(bestand + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error(bestand + ' ' + r.status);
   return r.json();
 };
 
@@ -58,7 +59,7 @@ function thuisblad() {
   const [eerst, ...rest] = lijst;
   const maanden = Map.groupBy ? Map.groupBy(rest, m => maand(m.datum)) : rest.reduce((g, m) => g.set(maand(m.datum), [...(g.get(maand(m.datum)) ?? []), m]), new Map());
   const meta = m => (m.plaats === 'thuis' ? 'Thuis, ' : 'Uit, ') + esc(m.tegen);
-  const rij = m => `<li>${datumBlok(m.datum)}<div class="tekst"><div class="naamrij"><strong class="naam groen">${esc(m.naam)}</strong>${m.gewisseld ? badge('groen', 'Gewisseld') : ''}</div><div class="meta">${meta(m)}</div></div>${wisselKnop(m, 'wissel', 'Wissel')}</li>`;
+  const rij = m => `<li>${datumBlok(m.datum)}<button type="button" id="beurt-${m.datum}" class="tekst open" data-actie="beurt" data-waarde="${m.datum}"><span class="naamrij"><strong class="naam groen">${esc(m.naam)} <span aria-hidden="true">›</span></strong>${m.gewisseld ? badge('groen', 'Gewisseld') : ''}</span><span class="meta">${meta(m)}</span></button>${wisselKnop(m, 'wissel', 'Wissel')}</li>`;
   const gespeeld = rooster.matchen.filter(m => m.datum < nu).reverse();
 
   const roosterTab = `${lijst.length ? knop('agenda', AGENDA + 'Zet in mijn agenda', 'klein breed') : ''}${[...maanden].map(([t, r]) => `<section><h2>${t}</h2><ul class="kaart">${r.map(rij).join('')}</ul></section>`).join('')}
@@ -79,6 +80,7 @@ function thuisblad() {
     <section class="held">${eerst ? `<div class="eyebrow">Volgende match</div>
       <div><div class="groot">${esc(eerst.naam)}</div><p>brengt fruit mee en wast de truitjes.</p></div>
       <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}</div><div class="meta">${esc(eerst.tegen)}</div></div>${plaats(eerst)}</div>
+      <button type="button" id="beurt-${eerst.datum}" class="knop breed" data-actie="beurt" data-waarde="${eerst.datum}">Wat doe ik bij mijn beurt?</button>
       ${wisselKnop(eerst, 'knop attentie breed', 'Kan je niet? Wissel')}`
     : `<div class="eyebrow">Volgende match</div><div class="groot">Nog niets</div><p>Er staan geen matchen meer in het rooster.</p>`}</section>
     <div class="inhoud">${tabs('tab', [['rooster', 'Rooster'], ['beurten', 'Beurten']], st.tab)}<div class="paneel">${st.tab === 'rooster' ? roosterTab : beurtenTab}</div></div>
@@ -137,7 +139,7 @@ function agenda() {
     iphone: `<p>Je agenda volgt het rooster vanzelf, ook na een wissel. Je krijgt twee dagen vooraf een herinnering.</p>
       <a class="knop vol breed" id="abonneer" href="${esc(url.replace(/^https?/, 'webcal'))}">Zet in mijn agenda</a>`,
     android: plan.length ? `<p>Voeg elke beurt toe aan Google Agenda en stel zelf een herinnering in.</p>
-      ${plan.map(m => `<a class="knop vol breed" href="${esc(googleBeurt(m, LINK))}" target="_blank" rel="noopener">${kort(m.datum)} toevoegen</a>`).join('')}
+      ${plan.map(m => `<a class="knop vol breed" href="${esc(googleBeurt(rooster, m, LINK))}" target="_blank" rel="noopener">${kort(m.datum)} toevoegen</a>`).join('')}
       <p class="meta">Na een wissel moet je dit zelf aanpassen. Wil je dat het vanzelf gaat? Open deze pagina dan één keer op een computer en kies daar Computer.</p>` : '<p>Er staat nu geen beurt op de planning.</p>',
     computer: `<p>Je agenda volgt het rooster vanzelf, ook na een wissel. Dat kan tot een dag duren.</p>
       <a class="knop vol breed" id="google" href="${esc(googleAbonnement(url))}" target="_blank" rel="noopener">Zet in Google Agenda</a>
@@ -147,6 +149,19 @@ function agenda() {
     <div class="namen">${rooster.spelers.map(n => `<label><input type="radio" name="kind" id="kind-${esc(n)}" value="${esc(n)}" ${n === st.kind ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>
     ${st.kind ? `<p>${plan.length ? `<strong>${esc(st.kind)}</strong> is aan de beurt op ${plan.map(m => lang(m.datum)).join(' en ')}.` : `<strong>${esc(st.kind)}</strong> heeft nu geen beurt op de planning.`}</p>
     ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${uitleg}` : ''}</div>`;
+}
+
+function beurt() {
+  const m = match(st.datum);
+  const v = terugTegen(rooster, m.datum);
+  const stap = (n, titel, wanneer, lijst) => `<li><span class="nr">${n}</span><div><h2>${titel}</h2><p class="wanneer">${wanneer}</p><ul>${lijst.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`;
+  return `${kopTerug('Jouw beurt')}<div class="stap"><div class="matchrij">${datumBlok(m.datum)}<div class="tekst"><strong class="naam">${esc(m.naam)}</strong><div class="meta">${esc(m.tegen)}</div></div>${plaats(m)}</div>
+    <ol class="kaart stappenlijst">
+      ${stap(1, 'Breng fruit mee', lang(m.datum), afspraken.fruit)}
+      ${stap(2, 'Was de truitjes', 'Neem de zak na de match mee naar huis', afspraken.was)}
+      ${stap(3, 'Truitjes terug', v ? `Tegen ${lang(v.datum)}` : 'Dit is de laatste match in het rooster', v ? [`Match ${plek(v)}`, afspraken.terug] : [afspraken.einde])}
+    </ol></div>
+    <div class="actie">${wisselKnop(m, 'knop attentie breed', 'Kan je niet? Wissel')}</div>`;
 }
 
 function startscherm() {
@@ -168,8 +183,8 @@ function klaar() {
 
 function teken(boven = false) {
   const focus = document.activeElement?.id;
-  if (['wissel', 'nakijken'].includes(st.scherm) && !(match(st.datum)?.datum >= nu)) st.scherm = 'rooster';
-  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, startscherm }[st.scherm]();
+  if (['wissel', 'nakijken', 'beurt'].includes(st.scherm) && !(match(st.datum)?.datum >= nu)) st.scherm = 'rooster';
+  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, beurt, startscherm }[st.scherm]();
   app.className = st.scherm === 'rooster' ? '' : 'stappen';
   if (boven) { window.scrollTo(0, 0); app.querySelector('h1')?.setAttribute('tabindex', '-1'); app.querySelector('h1')?.focus({ preventScroll: true }); }
   else if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
@@ -212,6 +227,7 @@ app.addEventListener('click', async e => {
       setTimeout(() => { zet({ scherm: 'klaar', wissel: lijst, tekst, kopie: '', gelukt: false, laat: false }, true); volgOp(); });
       return;
     }
+    case 'beurt': return zet({ scherm: 'beurt', datum: w }, true);
     case 'agenda': return zet({ scherm: 'agenda', kopie: '', toestel: st.toestel || (IOS ? 'iphone' : ANDROID ? 'android' : 'computer') }, true);
     case 'toestel': return zet({ toestel: w, kopie: '' });
     case 'startscherm': return zet({ scherm: 'startscherm' }, true);
@@ -227,7 +243,7 @@ app.addEventListener('change', e => { if (e.target.type === 'radio') zet({ [e.ta
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installeer = e; if (st.scherm === 'startscherm') teken(); });
 
 async function start() {
-  try { rooster = await haal(); } catch {
+  try { [rooster, afspraken] = await Promise.all([haal(), haal('afspraken.json')]); } catch {
     app.innerHTML = '<p class="laden">Het rooster kon niet geladen worden. Controleer je verbinding en open de pagina opnieuw.</p>';
     return;
   }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { vervangers, pasToe, alsTekst, bericht, vraag, vandaag, lang, isToegepast } from '../site/rooster.js';
+import { vervangers, pasToe, alsTekst, bericht, vraag, terugTegen, vandaag, lang, isToegepast } from '../site/rooster.js';
 import { leesWissel } from '../scripts/verwerk-wissel.mjs';
 import { ics, bestand, googleBeurt } from '../site/agenda.js';
 
@@ -54,6 +54,13 @@ test('wissel lezen', () => {
   assert.deepEqual(leesWissel('x\n\n```json\r\n[{"a":1}]\r\n```\n'), [{ a: 1 }]);
   for (const t of [null, '', 'hallo', '```json\n{\n```']) assert.throws(() => leesWissel(t), /niet leesbaar/);
 });
+test('truitjes terug tegen de volgende match', () => {
+  assert.equal(terugTegen(r, '2026-09-19').datum, '2027-01-09');
+  assert.equal(terugTegen(r, '2027-01-23'), undefined);
+  const verplaatst = { matchen: [r.matchen[3], { ...r.matchen[4], datum: '2027-01-20' }] };
+  assert.equal(terugTegen(verplaatst, '2027-01-09').datum, '2027-01-20');
+  assert.match(ics(r, 'Dirk', 'x').replace(/\r\n /g, ''), /was de truitjes\.\\nRooster/);
+});
 test('datum in Belgische tijd', () => {
   assert.equal(vandaag(new Date('2027-01-09T23:30:00Z')), '2027-01-10');
   assert.equal(lang('2027-01-09'), 'zaterdag 9 januari');
@@ -66,5 +73,5 @@ test('agenda per speler', () => {
   assert.ok(a.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
   assert.doesNotMatch(a, /[^\r]\n/);
   assert.equal(new Set(echt.spelers.map(bestand)).size, echt.spelers.length);
-  assert.match(googleBeurt(r.matchen[4], 'x'), /dates=20270116%2F20270117/);
+  assert.match(googleBeurt(r, r.matchen[4], 'x'), /dates=20270116%2F20270117/);
 });

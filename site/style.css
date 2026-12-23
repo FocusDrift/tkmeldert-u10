@@ -61,3 +61,7 @@ input[type=radio]{flex:0 0 22px;width:22px;height:22px;margin:0;accent-color:var
 .namen :checked+span{background:var(--groen-zacht);border-color:var(--groen-tekst)}.namen :focus-visible+span{outline:2px solid var(--oranje);outline-offset:2px}
 .icoonrij{display:flex;align-items:center;gap:14px}.icoonrij img{border:1px solid var(--lijn);border-radius:16px}.stap ol{margin:0;padding-left:20px}.stap ol li+li{margin-top:6px}
 footer .link{padding:0;color:#fff}
+.held .knop:not(.attentie){border-color:#fff;color:#fff}
+.open{appearance:none;min-height:44px;padding:0;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;justify-content:center}
+.stap .stappenlijst{list-style:none;padding:0 14px}.stap .stappenlijst>li{align-items:flex-start;margin:0;padding:16px 0}.nr{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#000;color:#fff;font:600 16px/1 var(--kop)}
+.stappenlijst .wanneer{margin:4px 0 6px;font-size:16px;font-weight:600;color:var(--groen-tekst)}.stappenlijst ul{list-style:disc;padding-left:18px;font-size:15px;line-height:1.45}
