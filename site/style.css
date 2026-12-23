@@ -68,5 +68,5 @@ footer .link{padding:0;color:#fff}
 .info{display:flex;flex-direction:column;gap:8px;margin:0;padding:12px 14px;background:var(--verzonken);border-radius:8px;font-size:15px;line-height:1.4}.info dt{font-weight:700}.info dd{margin:0}
 .keuze .meta,.voorstel .meta{white-space:pre-line}
 .niveau{display:inline-block;padding:1px 7px;border:1px solid var(--lijn-sterk);border-radius:999px;font:500 12px/1.4 var(--lijf);color:var(--gedempt);white-space:nowrap;vertical-align:1px}.held .niveau{border-color:rgba(255,255,255,.45);color:rgba(255,255,255,.78)}
-.psd{display:flex;align-items:center;gap:12px;padding:12px 14px}.psd>.knop{border:2px solid #000}.held>.licht{margin:-12px 0 -6px}
+.held .psd,.stap .psd{margin:0;font-size:15px;line-height:1.4}.held .psd{color:rgba(255,255,255,.78)}
 .over .nazicht{gap:10px}.over p{font-size:16px}

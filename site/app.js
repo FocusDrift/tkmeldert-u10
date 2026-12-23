@@ -45,8 +45,8 @@ const tabs = (actie, items, waarde) => `<div class="tabs" role="tablist">${items
 const AGENDA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>';
 const PIJLEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 const wisselKnop = (m, klas, tekst) => `<button type="button" id="wissel-${m.datum}" class="${klas}" data-actie="wissel" data-waarde="${m.datum}" aria-label="${tekst}, ${esc(m.naam)} op ${lang(m.datum)}">${PIJLEN}${tekst}</button>`;
-// Uur en adres staan enkel in de club-app. Elke ouder meldt daar zelf aan.
-const psd = m => 'https://tkmeldert.prosoccerdata.com/' + (m.psd ? 'dashboard?id=' + Number(m.psd) + '&amp;type=game' : '');
+// Uur en adres staan bewust niet op de site.
+const PSD = 'Kijk in ProSoccerData (PSD) voor het officiële adres en startuur.';
 const komend = () => rooster.matchen.filter(m => m.datum >= nu);
 const match = d => rooster.matchen.find(m => m.datum === d);
 
@@ -83,7 +83,7 @@ function thuisblad() {
     <section class="held">${eerst ? `<div class="eyebrow">Volgende match</div>
       <div><div class="groot">${esc(eerst.naam)}</div><p>brengt fruit mee en wast de truitjes.</p></div>
       <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}</div><div class="meta">${esc(eerst.tegen)} ${niveau(eerst)}</div></div>${plaats(eerst)}</div>
-      <a class="licht" id="psd" href="${psd(eerst)}" target="_blank" rel="noopener">Uur en adres in ProSoccerData</a>
+      <p class="psd">${PSD}</p>
       <button type="button" id="beurt-${eerst.datum}" class="knop breed" data-actie="beurt" data-waarde="${eerst.datum}">Wat doe ik bij mijn beurt?</button>
       ${wisselKnop(eerst, 'knop attentie breed', 'Kan je niet? Wissel')}`
     : `<div class="eyebrow">Volgende match</div><div class="groot">Nog niets</div><p>Er staan geen matchen meer in het rooster.</p>`}</section>
@@ -166,7 +166,7 @@ function beurt() {
   const v = terugTegen(rooster, m.datum);
   const stap = (n, titel, wanneer, lijst) => `<li><span class="nr">${n}</span><div><h2>${titel}</h2><p class="wanneer">${wanneer}</p><ul>${lijst.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`;
   return `${kopTerug('Jouw beurt')}<div class="stap"><div class="matchrij">${datumBlok(m.datum)}<div class="tekst"><strong class="naam">${esc(m.naam)}</strong><div class="meta">${esc(m.tegen)} ${niveau(m)}</div></div>${plaats(m)}</div>
-    <div class="kaart psd"><div class="tekst"><strong>Uur en adres</strong><span class="meta">Staan in ProSoccerData</span></div><a class="knop klein" id="psd" href="${psd(m)}" target="_blank" rel="noopener">Open PSD</a></div>
+    <p class="psd">${PSD}</p>
     <ol class="kaart stappenlijst">
       ${stap(1, 'Breng fruit mee', lang(m.datum), afspraken.fruit)}
       ${stap(2, 'Was de truitjes', 'Neem de zak na de match mee naar huis', afspraken.was)}
@@ -183,7 +183,7 @@ function over() {
     ${deel('Privacy', 'Van de kinderen tonen we enkel de voornaam en de beurten. Geen familienamen, telefoonnummers, adressen, foto\'s of redenen van een wissel.',
       'De site gebruikt geen cookies of statistieken en vraagt zoekmachines om haar niet te tonen. Wie de link heeft, kan de site wel openen.',
       'De site draait bij GitHub, dat technische gegevens zoals je IP-adres kan verwerken. Het rooster en eerdere versies ervan zijn daar ook openbaar.',
-      'Links naar WhatsApp, Google Agenda en ProSoccerData openen een andere dienst, met eigen voorwaarden.')}
+      'Links naar WhatsApp en Google Agenda openen een andere dienst, met eigen voorwaarden.')}
     ${deel('Liever niet op de site?', 'Laat het weten in de oudergroep of aan de beheerder. Dan halen we de voornaam van je kind van de site of vervangen we die door een initiaal.')}
     </div>`;
 }
