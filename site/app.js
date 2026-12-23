@@ -77,7 +77,7 @@ function thuisblad() {
         <div class="blokken" role="img" aria-label="${beurten(had)} achter de rug, ${plan.length} op de planning">${'<i class="blok vol"></i>'.repeat(had)}${'<i class="blok"></i>'.repeat(plan.length)}</div></li>`;
     }).join('')}</ul>`;
 
-  return `<header class="kop"><img src="logo.png" alt="THOR Kokerij Meldert" width="60" height="51"><div><div class="eyebrow oranje">TK Meldert, U10 IP</div><h1>Fruit &amp; was</h1></div></header>
+  return `<header class="kop"><img src="logo.png" alt="THOR Kokerij Meldert" width="60" height="51"><div><div class="eyebrow oranje">TK Meldert U10</div><h1>Fruit &amp; was</h1></div></header>
     <div class="clubstreep"></div>
     ${st.beheer ? `<div class="beheerbalk"><span><strong>Beheer staat aan.</strong> Jij kan een wissel bevestigen.</span><button type="button" id="beheer-uit" class="link" data-actie="beheer-uit">Sluiten</button></div>` : ''}
     <section class="held">${eerst ? `<div class="eyebrow">Volgende match</div>
