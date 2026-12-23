@@ -237,7 +237,7 @@ function over() {
     ${deel('Privacy', 'Van de kinderen tonen we enkel de voornaam en de beurten. Geen familienamen, telefoonnummers, adressen, foto\'s of redenen van een wissel.',
       'De site gebruikt geen cookies of statistieken en vraagt zoekmachines om haar niet te tonen. Wie de link heeft, kan de site wel openen.',
       'De site draait bij GitHub, dat technische gegevens zoals je IP-adres kan verwerken. Het rooster en eerdere versies ervan zijn daar ook openbaar.',
-      'Vraag je een wissel, dan bewaren we de voornamen, de datums en het tijdstip bij Netlify, zodat de beheerder je aanvraag ziet. Wie de site kent, kan die lijst ook zien. Na de match wissen we je aanvraag.',
+      'Vraag je een wissel, dan bewaren we de voornamen, de datums en het tijdstip bij Netlify, zodat de beheerder je aanvraag ziet. Die krijgt daarvan ook een melding via Telegram. Wie de site kent, kan die lijst ook zien. Na de match wissen we je aanvraag.',
       'Links naar WhatsApp en Google Agenda openen een andere dienst, met eigen voorwaarden.')}
     ${deel('Liever niet op de site?', 'Laat het weten in de oudergroep of aan de beheerder. Dan halen we de voornaam van je kind van de site of vervangen we die door een initiaal.')}
     </div>`;

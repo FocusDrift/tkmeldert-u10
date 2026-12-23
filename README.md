@@ -26,7 +26,7 @@ Bij elke publicatie maakt `scripts/maak-agenda.mjs` per speler een agenda (`agen
 
 ## Aanvragen
 
-GitHub Pages kan niets bewaren. Een kleine functie bij Netlify (`netlify/functions/aanvragen.mjs`) houdt de aanvragen bij: enkel datums, voornamen en tijdstip, zonder sleutels. Valt ze uit, dan werkt de rest van de site gewoon verder.
+GitHub Pages kan niets bewaren. Een kleine functie bij Netlify (`netlify/functions/aanvragen.mjs`) houdt de aanvragen bij: enkel datums, voornamen en tijdstip, zonder vrije tekst. Bij een nieuwe aanvraag stuurt ze de beheerder een melding via Telegram; de sleutel van die bot staat enkel als geheime instelling bij Netlify (`TELEGRAM_BOT_TOKEN`), nooit in deze repo. Valt ze uit, dan werkt de rest van de site gewoon verder.
 
 Op https://tkmeldert-u10.netlify.app staat een testversie met een eigen lijst (`scripts/maak-testversie.mjs`). Een push naar deze repo past Netlify niet aan, dat gebeurt apart.
 

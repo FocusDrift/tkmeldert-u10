@@ -1,13 +1,17 @@
 import { getStore } from '@netlify/blobs';
 import { keurVorm } from '../aanvraag.mjs';
+import { magMelden, meld, meldtekst } from '../melding.mjs';
 import { vandaag } from '../../site/rooster.js';
 
 const SITE = 'https://u10.firstservices.be';
 
-export default async req => {
+const lees = async lijst => (await Promise.all((await lijst.list()).blobs.map(({ key }) => lijst.get(key, { type: 'json' })))).filter(Boolean);
+
+export default async (req, context) => {
   // De testversie heeft een eigen lijst.
   const test = new URL(req.url).pathname === '/aanvragen-test';
-  const lijst = getStore({ name: test ? 'test' : 'live', region: 'eu-central-1', consistency: 'strong' });
+  const opslag = name => getStore({ name, region: 'eu-central-1', consistency: 'strong' });
+  const lijst = opslag(test ? 'test' : 'live');
   const kop = { 'cache-control': 'no-store', 'access-control-allow-origin': SITE, 'x-robots-tag': 'noindex' };
   const nu = vandaag();
 
@@ -29,8 +33,12 @@ export default async req => {
   if (!r.ok) return new Response(null, { status: 502, headers: kop });
   const ok = keurVorm(await r.json(), vraag, nu);
   if (!ok) return new Response(null, { status: 400, headers: kop });
+  const bot = Netlify.env.get('TELEGRAM_BOT_TOKEN');
+  const melden = bot && magMelden(await lees(lijst), ok.sleutel);
   const tijd = new Date().toISOString();
   await lijst.setJSON(ok.sleutel, { id: ok.sleutel + '@' + tijd, tijd, wissel: ok.wissel });
+  // De aanvraag is bewaard. Lukt de melding niet, dan staat ze nog altijd in de lijst.
+  if (melden) context.waitUntil(meld(bot, opslag('instellingen'), meldtekst(ok.wissel, test ? 'https://tkmeldert-u10.netlify.app/' : SITE + '/', test)).catch(e => console.error('Geen melding:', e.message)));
   return new Response(null, { status: 204, headers: kop });
 };
 
