@@ -38,7 +38,12 @@ export default async (req, context) => {
   const tijd = new Date().toISOString();
   await lijst.setJSON(ok.sleutel, { id: ok.sleutel + '@' + tijd, tijd, wissel: ok.wissel });
   // De aanvraag is bewaard. Lukt de melding niet, dan staat ze nog altijd in de lijst.
-  if (melden) context.waitUntil(meld(bot, opslag('instellingen'), meldtekst(ok.wissel, test ? 'https://tkmeldert-u10.netlify.app/' : SITE + '/', test)).catch(e => console.error('Geen melding:', e.message)));
+  if (melden) {
+    const klaar = meld(bot, opslag('instellingen'), meldtekst(ok.wissel, test ? 'https://tkmeldert-u10.netlify.app/' : SITE + '/', test))
+      .then(() => 'verstuurd', e => { console.error('Geen melding:', e.message); return e.message; });
+    if (test) return Response.json({ melding: await klaar }, { headers: kop });
+    context.waitUntil(klaar);
+  }
   return new Response(null, { status: 204, headers: kop });
 };
 
