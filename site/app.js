@@ -1,4 +1,4 @@
-import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, pasToe, bericht, vraag, terugTegen } from './rooster.js?v=1';
+import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, pasToe, wisselTitel, bericht, vraag, terugTegen } from './rooster.js?v=1';
 
 import { bestand, beurtenVan, googleBeurt, googleAbonnement } from './agenda.js?v=1';
 
@@ -87,7 +87,7 @@ async function meldAanvraag() {
 
 function aanvraagLijst() {
   const lijst = open();
-  const kaart = ({ id, tijd, wissel: w }) => `<li class="kaart nazicht"><div><strong class="naam">${esc(w[0].van)} ${w.length === 2 ? 'ruilt met' : 'vraagt'} ${esc(w[0].naar)}</strong><div class="meta">Gevraagd op ${moment(tijd)}</div></div>
+  const kaart = ({ id, tijd, wissel: w }) => `<li class="kaart nazicht"><div><strong class="naam">${esc(wisselTitel(w))}</strong>${w.length === 1 ? `<div>${esc(w[0].naar)} doet een extra beurt.</div>` : ''}<div class="meta">Gevraagd op ${moment(tijd)}</div></div>
     <ul class="wordtlijst">${w.map(x => `<li><b>${kort(x.datum)}</b><span><s>${esc(x.van)}</s> wordt <strong>${esc(x.naar)}</strong></span></li>`).join('')}</ul>
     <div class="knoppen"><a class="knop vol" href="${esc(formulier(w))}" data-actie="keur" data-waarde="${esc(id)}" target="_blank" rel="noopener">Goedkeuren</a><button type="button" id="weg-${esc(id)}" class="knop" data-actie="weg" data-waarde="${esc(id)}">Verberg</button></div></li>`;
   return `<section class="aanvragen"><h2>Aangevraagde wissels${lijst.length ? ` <span class="badge thuis">${lijst.length}</span>` : ''}</h2>

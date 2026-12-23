@@ -1,4 +1,4 @@
-import { kort } from '../site/rooster.js';
+import { kort, wisselTitel } from '../site/rooster.js';
 
 const DAG = 24 * 60 * 60 * 1000;
 
@@ -9,7 +9,7 @@ export const magMelden = (alles, sleutel, nu = Date.now()) => {
 };
 
 export const meldtekst = (wissel, link, test) => (test ? 'TEST\n' : '') + 'Wissel aangevraagd\n\n'
-  + wissel[0].van + (wissel.length === 2 ? ' ruilt met ' : ' vraagt ') + wissel[0].naar + '\n'
+  + wisselTitel(wissel) + '\n' + (wissel.length === 1 ? wissel[0].naar + ' doet een extra beurt.\n' : '')
   + wissel.map(w => kort(w.datum) + ': ' + w.van + ' wordt ' + w.naar).join('\n')
   + '\n\nGoedkeuren: ' + link + '#beheer';
 

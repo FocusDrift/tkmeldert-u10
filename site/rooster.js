@@ -86,6 +86,9 @@ export function vraag(rooster, [a, b], link) {
     + '\n\nRooster: ' + link;
 }
 
+// Korte titel van een aangevraagde wissel.
+export const wisselTitel = ([a, b]) => (b ? a.van + ' ruilt met ' + a.naar : a.naar + ' vervangt ' + a.van);
+
 // Eén match per regel, zodat het bestand makkelijk met de hand aan te passen blijft.
 export const alsTekst = r =>
   '{\n  "spelers": [' + r.spelers.map(s => JSON.stringify(s)).join(', ') + '],\n  "matchen": [\n'
