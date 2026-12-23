@@ -21,7 +21,7 @@
     { "datum": "2026-12-12", "plaats": "thuis", "tegen": "K Olsa Brakel", "naam": "" },
     { "datum": "2026-12-19", "plaats": "uit", "tegen": "BOKA United", "naam": "Mauritz" },
     { "datum": "2027-01-09", "plaats": "uit", "tegen": "Voetbalacademie Temse", "naam": "Achil" },
-    { "datum": "2027-01-16", "plaats": "thuis", "tegen": "Eendracht Mazenzele Opwijk", "naam": "Boris" },
+    { "datum": "2027-01-16", "plaats": "thuis", "tegen": "Eendracht Mazenzele Opwijk", "naam": "Ryan", "gewisseld": true },
     { "datum": "2027-01-23", "plaats": "uit", "tegen": "KFC Eppegem", "naam": "Lars" },
     { "datum": "2027-01-30", "plaats": "thuis", "tegen": "KSC Grimbergen", "naam": "Mans" },
     { "datum": "2027-02-13", "plaats": "uit", "tegen": "K Londerzeel SK", "naam": "Ryan" },
