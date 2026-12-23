@@ -95,16 +95,21 @@ const keuzeRij = (groep, waarde, gekozen, naam, uitleg) => `<label class="keuze"
 
 function kiezen() {
   const cur = match(st.datum);
-  const uitleg = s => beurten(s.tel) + ' dit seizoen' + (s.laatst ? ', laatst op ' + kort(s.laatst) : '') + (s.volgende ? ', opnieuw op ' + kort(s.volgende) : '');
+  const deel = (lijst, wat) => lijst.length + ' ' + wat + (lijst.length ? ' (' + lijst.map(m => kort(m.datum)).join(', ').replace(/, ([^,]*)$/, ' en $1') + ')' : '');
+  const uitleg = s => {
+    const van = rooster.matchen.filter(m => m.naam === s.naam);
+    return deel(van.filter(m => m.datum < nu), 'achter de rug') + '\n' + deel(van.filter(m => m.datum >= nu), 'op de planning');
+  };
   const [v, ...rest] = vervangers(rooster, st.datum, nu);
-  const vervang = `<label class="voorstel"><input type="radio" name="keuze" id="keuze-${esc(v.naam)}" value="${esc(v.naam)}" ${st.keuze === v.naam ? 'checked' : ''}><span><span class="eyebrow groen">Voorstel</span><strong class="naam">${esc(v.naam)}</strong><span class="meta">${uitleg(v)}.</span></span></label>
+  const vervang = `<label class="voorstel"><input type="radio" name="keuze" id="keuze-${esc(v.naam)}" value="${esc(v.naam)}" ${st.keuze === v.naam ? 'checked' : ''}><span><span class="eyebrow groen">Voorstel</span><strong class="naam">${esc(v.naam)}</strong><span class="meta">${uitleg(v)}</span></span></label>
     <h2>Of kies zelf</h2><div class="kaart">${rest.map(s => keuzeRij('keuze', s.naam, s.naam === st.keuze, s.naam, uitleg(s))).join('')}</div>`;
   const kan = komend().filter(m => m.naam !== cur.naam);
-  const ruil = `<p>Met welke match ruilt ${esc(cur.naam)}? Zo houdt iedereen evenveel beurten.</p>
+  const ruil = `<p>Met welke match ruilt ${esc(cur.naam)}?</p>
     <div class="kaart">${kan.map(m => keuzeRij('ruil', m.datum, m.datum === st.ruil, m.naam, kort(m.datum) + ', ' + m.tegen)).join('')}</div>`;
   const naar = st.wijze === 'ruil' ? match(st.ruil).naam : st.keuze;
   return `${kopTerug('Wissel regelen')}<div class="stap"><div class="matchrij">${datumBlok(cur.datum)}<div class="tekst"><strong class="naam">${esc(cur.naam)} kan niet</strong><div class="meta">${esc(cur.tegen)}</div></div>${plaats(cur)}</div>
     ${tabs('wijze', kan.length ? [['vervang', 'Vervanger'], ['ruil', 'Ruilen']] : [['vervang', 'Vervanger']], st.wijze)}
+    <dl class="info"><div><dt>Vervanger</dt><dd>Iemand neemt de beurt over en doet er zo een extra.</dd></div>${kan.length ? '<div><dt>Ruilen</dt><dd>Twee kinderen wisselen van datum. Iedereen houdt evenveel beurten.</dd></div>' : ''}</dl>
     ${st.wijze === 'ruil' ? ruil : vervang}</div>
     <div class="actie">${knop('verder', (st.wijze === 'ruil' ? 'Ruil met ' : 'Kies ') + esc(naar), 'vol breed')}</div>`;
 }

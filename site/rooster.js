@@ -35,7 +35,6 @@ export function vervangers({ spelers, matchen }, datum, nu) {
         naam,
         tel: van.length,
         laatst: van.filter(m => m.datum < datum).at(-1)?.datum ?? '',
-        volgende: van.find(m => m.datum > datum)?.datum ?? '',
         buur: buren.includes(naam)
       };
     })
