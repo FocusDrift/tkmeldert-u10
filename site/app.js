@@ -192,6 +192,11 @@ function agenda() {
     computer: `<a class="knop vol breed" id="google" href="${esc(googleAbonnement(url))}" target="_blank" rel="noopener">Zet in Google Agenda</a>
       <p>Een andere agenda, zoals Outlook? Kopieer de link en voeg hem daar toe als agenda van het internet.</p><div class="bericht" id="bericht">${esc(url)}</div>${kopieer('breed')}`
   }[st.toestel];
+  const vooraf = {
+    iphone: 'Kies hierboven je kind en tik op <strong>Zet in mijn agenda</strong>. Je krijgt twee dagen vooraf een herinnering.',
+    android: 'Kies hierboven je kind en voeg elke beurt toe aan Google Agenda. Stel daar zelf een herinnering in.',
+    computer: 'Kies hierboven je kind en klik op <strong>Zet in Google Agenda</strong>. Een andere agenda, zoals Outlook? Kopieer dan de link en voeg hem daar toe als agenda van het internet.'
+  }[st.toestel];
   const naWissel = {
     iphone: 'Je agenda past zich vanzelf aan zodra de wissel bevestigd is. Dat kan even duren.',
     android: 'Je agenda past zich niet vanzelf aan. Verwijder de oude beurt en voeg de nieuwe hier toe.</dd><dt>Liever vanzelf?</dt><dd>Open deze pagina één keer op een computer en kies daar Computer. Dan volgt Google Agenda het rooster, ook op je gsm.',
@@ -200,7 +205,7 @@ function agenda() {
   return `${kopTerug('Zet in mijn agenda')}<div class="stap"><h2>Wie is je kind?</h2>
     <div class="namen">${rooster.spelers.map(n => `<label><input type="radio" name="kind" id="kind-${esc(n)}" value="${esc(n)}" ${n === st.kind ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>
     ${st.kind ? `<p>${plan.length ? `<strong>${esc(st.kind)}</strong> is aan de beurt op ${plan.map(m => lang(m.datum)).join(' en ')}.` : `<strong>${esc(st.kind)}</strong> heeft nu geen beurt op de planning.`}</p>` : ''}
-    ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${st.kind ? uitleg : ''}
+    ${tabs('toestel', [['iphone', 'iPhone'], ['android', 'Android'], ['computer', 'Computer']], st.toestel)}${st.kind ? uitleg : `<p>${vooraf}</p>`}
     <dl class="info"><dt>Na een wissel</dt><dd>${naWissel}</dd><dt>Gewisseld kort voor de match?</dt><dd>Kijk dan op deze site. Het rooster hier is als eerste juist.</dd></dl></div>`;
 }
 
