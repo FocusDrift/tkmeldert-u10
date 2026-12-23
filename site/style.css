@@ -69,3 +69,4 @@ footer .link{padding:0;color:#fff}
 .keuze .meta,.voorstel .meta{white-space:pre-line}
 .niveau{display:inline-block;padding:1px 7px;border:1px solid var(--lijn-sterk);border-radius:999px;font:500 12px/1.4 var(--lijf);color:var(--gedempt);white-space:nowrap;vertical-align:1px}.held .niveau{border-color:rgba(255,255,255,.45);color:rgba(255,255,255,.78)}
 .psd{display:flex;align-items:center;gap:12px;padding:12px 14px}.psd>.knop{border:2px solid #000}.held>.licht{margin:-12px 0 -6px}
+.over .nazicht{gap:10px}.over p{font-size:16px}

@@ -90,6 +90,7 @@ function thuisblad() {
     <div class="inhoud">${tabs('tab', [['rooster', 'Rooster'], ['beurten', 'Beurten']], st.tab)}<div class="paneel">${st.tab === 'rooster' ? roosterTab : beurtenTab}</div></div>
     <footer><div><strong>Kan je niet?</strong> Tik op Wissel bij je match en vraag het in de oudergroep.</div>
       ${ALS_APP ? '' : `<div><button type="button" id="startscherm" class="link" data-actie="startscherm">Zet deze site op je startscherm</button></div>`}
+      <div><button type="button" id="over" class="link" data-actie="over">Over deze site en privacy</button></div>
       <div class="voetrij"><span class="woordmerk">TK <em>Meldert</em></span>${st.beheer ? '' : '<button type="button" id="beheer" class="link" data-actie="beheer">Beheer</button>'}</div></footer>`;
 }
 
@@ -174,6 +175,19 @@ function beurt() {
     <div class="actie">${wisselKnop(m, 'knop attentie breed', 'Kan je niet? Wissel')}</div>`;
 }
 
+function over() {
+  const deel = (titel, ...tekst) => `<section class="kaart nazicht"><h2>${titel}</h2>${tekst.map(t => `<p>${t}</p>`).join('')}</section>`;
+  return `${kopTerug('Over deze site')}<div class="stap over">
+    ${deel('Een hulpmiddel', 'Deze site is een initiatief van één ouder en dient enkel als hulpmiddel voor de beurtrol fruit en was van de U10. Het is geen officiële site van TK Meldert.')}
+    ${deel('ProSoccerData gaat altijd voor', 'Kijk voor matchen, uren, adressen en wijzigingen altijd in ProSoccerData. Dit rooster kan fouten bevatten of achterlopen. Aan de inhoud kunnen geen rechten worden ontleend.')}
+    ${deel('Privacy', 'Van de kinderen tonen we enkel de voornaam en de beurten. Geen familienamen, telefoonnummers, adressen, foto\'s of redenen van een wissel.',
+      'De site gebruikt geen cookies of statistieken en vraagt zoekmachines om haar niet te tonen. Wie de link heeft, kan de site wel openen.',
+      'De site draait bij GitHub, dat technische gegevens zoals je IP-adres kan verwerken. Het rooster en eerdere versies ervan zijn daar ook openbaar.',
+      'Links naar WhatsApp, Google Agenda en ProSoccerData openen een andere dienst, met eigen voorwaarden.')}
+    ${deel('Liever niet op de site?', 'Laat het weten in de oudergroep of aan de beheerder. Dan halen we de voornaam van je kind van de site of vervangen we die door een initiaal.')}
+    </div>`;
+}
+
 function startscherm() {
   const stappen = (titel, lijst) => `<section class="kaart nazicht"><h2>${titel}</h2><ol>${lijst.map(x => `<li>${x}</li>`).join('')}</ol></section>`;
   const iphone = stappen('iPhone', ['Open deze site in Safari.', 'Tik op het deelicoon: het vierkant met de pijl omhoog.', 'Kies <strong>Zet op beginscherm</strong>.']);
@@ -194,7 +208,7 @@ function klaar() {
 function teken(boven = false) {
   const focus = document.activeElement?.id;
   if (['wissel', 'nakijken', 'beurt'].includes(st.scherm) && !(match(st.datum)?.datum >= nu)) st.scherm = 'rooster';
-  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, beurt, startscherm }[st.scherm]();
+  app.innerHTML = { rooster: thuisblad, wissel: kiezen, nakijken, klaar, agenda, beurt, startscherm, over }[st.scherm]();
   app.className = st.scherm === 'rooster' ? '' : 'stappen';
   if (boven) { window.scrollTo(0, 0); app.querySelector('h1')?.setAttribute('tabindex', '-1'); app.querySelector('h1')?.focus({ preventScroll: true }); }
   else if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
@@ -240,6 +254,7 @@ app.addEventListener('click', async e => {
     case 'beurt': return zet({ scherm: 'beurt', datum: w }, true);
     case 'agenda': return zet({ scherm: 'agenda', kopie: '', toestel: st.toestel || (IOS ? 'iphone' : ANDROID ? 'android' : 'computer') }, true);
     case 'toestel': return zet({ toestel: w, kopie: '' });
+    case 'over': return zet({ scherm: 'over' }, true);
     case 'startscherm': return zet({ scherm: 'startscherm' }, true);
     case 'installeer': { const i = installeer; installeer = null; await i.prompt(); return teken(); }
     case 'kopieer':
