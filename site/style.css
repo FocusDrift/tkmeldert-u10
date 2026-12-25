@@ -68,7 +68,12 @@ footer .link{padding:0;color:#fff}
 .info{display:flex;flex-direction:column;gap:8px;margin:0;padding:12px 14px;background:var(--verzonken);border-radius:8px;font-size:15px;line-height:1.4}.info dt{font-weight:700}.info dd{margin:0}
 .keuze .meta,.voorstel .meta{white-space:pre-line}
 .niveau{display:inline-block;padding:1px 7px;border:1px solid var(--lijn-sterk);border-radius:999px;font:500 12px/1.4 var(--lijf);color:var(--gedempt);white-space:nowrap;vertical-align:1px}.held .niveau{border-color:rgba(255,255,255,.45);color:rgba(255,255,255,.78)}
-.held .psd,.stap .psd{margin:0;font-size:15px;line-height:1.4}.held .psd{color:rgba(255,255,255,.78)}
+.naar{display:flex;flex-direction:column;gap:10px;padding:16px 16px 8px}
+.route{display:flex;flex-direction:column;gap:14px;padding:16px 14px 14px}.route>*+*{border:0}.stap .route p,.route p{font-size:15px;line-height:1.4}
+.waar{display:flex;align-items:flex-start;gap:12px}.waar svg{flex:none;margin-top:1px;color:var(--oranje-tekst)}.waar strong{display:block;font-size:17px;line-height:1.35}.waar span{display:block;font-size:15px;line-height:1.4;color:var(--meta)}
+.routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.routes .knop{gap:9px;padding:0 6px;font-size:16px;letter-spacing:.05em}.routes svg{flex:none;width:20px;height:20px}@media(max-width:350px){.routes .knop{gap:6px;padding:0 2px;font-size:14px;letter-spacing:.02em}}
+.letop{display:flex;gap:10px;padding:12px;background:var(--oranje-zacht);border-radius:8px}.letop svg{flex:none;color:var(--oranje-tekst)}
+.route>.bron{border-top:1px solid var(--lijn);padding-top:4px}.bron a{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15px;font-weight:600;color:var(--groen-tekst)}.stap .route .bron p,.bron p{font-size:14px;color:var(--gedempt)}
 .over .nazicht{gap:10px}.over p{font-size:16px}
 .uitleg{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:0;font-size:15px;font-weight:600;color:var(--groen-tekst)}.uitleg svg{flex:none;width:24px;height:24px;color:var(--oranje)}.uitleg .speel{fill:#000}
 .video{display:block;width:auto;max-width:100%;height:auto;max-height:72vh;max-height:72dvh;aspect-ratio:9/16;margin:0 auto;background:#000;border-radius:14px}

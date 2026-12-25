@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { vervangers, pasToe, alsTekst, bericht, vraag, terugTegen, vandaag, lang, isToegepast } from '../site/rooster.js';
 import { leesWissel } from '../scripts/verwerk-wissel.mjs';
+import { routes, bondpagina } from '../site/route.js';
 import { ics, bestand, googleBeurt } from '../site/agenda.js';
 
 const tekst = readFileSync(new URL('../site/rooster.json', import.meta.url), 'utf8');
@@ -26,6 +27,26 @@ test('rooster.json klopt', () => {
     assert.ok(!('niveau' in m) || ['Interprovinciaal', 'Provinciaal 2'].includes(m.niveau));
     assert.ok(!('psd' in m) || Number.isInteger(m.psd));
   }
+});
+test('matchinfo.json klopt met het rooster', () => {
+  const { nagekeken, matchen } = JSON.parse(readFileSync(new URL('../site/matchinfo.json', import.meta.url), 'utf8'));
+  assert.match(nagekeken, /^\d{4}-\d\d-\d\d$/);
+  const datums = echt.matchen.map(m => m.datum);
+  for (const [d, i] of Object.entries(matchen)) {
+    assert.ok(datums.includes(d), d);
+    assert.match(i.uur, /^([01]\d|2[0-3]):[0-5]\d$/);
+    assert.match(i.gemeente, /^\d{4} \p{L}/u);
+    assert.ok(i.straat && Number.isInteger(i.bond));
+    assert.ok(!('punt' in i) || /^\d+\.\d+,\d+\.\d+$/.test(i.punt));
+    assert.deepEqual(Object.keys(i).filter(k => !['uur', 'straat', 'gemeente', 'bond', 'punt', 'onzeker'].includes(k)), []);
+  }
+});
+test('routelinks', () => {
+  const i = { straat: 'Dorp 5', gemeente: '9310 Meldert', bond: 12 };
+  assert.deepEqual(routes(i), { maps: 'https://www.google.com/maps/dir/?api=1&destination=Dorp%205%2C%209310%20Meldert', waze: 'https://waze.com/ul?q=Dorp%205%2C%209310%20Meldert&navigate=yes' });
+  assert.equal(routes({ ...i, punt: '51.1,4.2' }).waze, 'https://waze.com/ul?ll=51.1,4.2&navigate=yes');
+  assert.equal(routes({ ...i, straat: 'Dorp' }), null);
+  assert.equal(bondpagina(i), 'https://www.voetbalvlaanderen.be/wedstrijd/12');
 });
 test('opslaan verandert niets aan de rest', () => assert.deepEqual(JSON.parse(alsTekst(echt)), echt));
 test('voorstel: minst beurten eerst, dan langst geleden, buren achteraan', () =>

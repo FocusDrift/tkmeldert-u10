@@ -1,0 +1,19 @@
+{
+  "nagekeken": "2026-12-25",
+  "matchen": {
+    "2027-01-09": { "uur": "10:00", "straat": "Schoolstraat 63", "gemeente": "9140 Temse", "bond": 7799718, "punt": "51.1269109,4.2074219" },
+    "2027-01-16": { "uur": "09:30", "straat": "Nedermolenstraat 5", "gemeente": "9310 Meldert", "bond": 7799721 },
+    "2027-01-23": { "uur": "11:15", "straat": "Waterleestweg 2", "gemeente": "1980 Eppegem", "bond": 7799727 },
+    "2027-01-30": { "uur": "09:30", "straat": "Nedermolenstraat 5", "gemeente": "9310 Meldert", "bond": 7799729 },
+    "2027-02-13": { "uur": "10:45", "straat": "Brusselsestraat 149", "gemeente": "1840 Londerzeel", "bond": 7799734 },
+    "2027-02-20": { "uur": "10:00", "straat": "Schommelei 1 bus 5", "gemeente": "2850 Boom", "bond": 7799739 },
+    "2027-02-27": { "uur": "09:30", "straat": "Nedermolenstraat 5", "gemeente": "9310 Meldert", "bond": 7799741 },
+    "2027-03-06": { "uur": "09:30", "straat": "Nedermolenstraat 5", "gemeente": "9310 Meldert", "bond": 7799745 },
+    "2027-03-13": { "uur": "09:30", "straat": "Klaarstraat 139", "gemeente": "1745 Opwijk", "bond": 7799749 },
+    "2027-03-20": { "uur": "09:30", "straat": "Nedermolenstraat 5", "gemeente": "9310 Meldert", "bond": 7799753 },
+    "2027-04-03": { "uur": "11:45", "straat": "Brusselsesteenweg", "gemeente": "1850 Grimbergen", "bond": 7799760 },
+    "2027-04-10": { "uur": "09:30", "straat": "Nedermolenstraat 5", "gemeente": "9310 Meldert", "bond": 7799761 },
+    "2027-04-17": { "uur": "09:30", "straat": "Nedermolenstraat 5", "gemeente": "9310 Meldert", "bond": 7799765 },
+    "2027-04-24": { "uur": "13:30", "straat": "Kapelstraat", "gemeente": "2627 Schelle", "bond": 7799772 }
+  }
+}

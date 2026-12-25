@@ -1,5 +1,6 @@
 import { dag, maand, maandKort, kort, lang, beurten, vandaag, aantal, vervangers, isToegepast, pasToe, wisselTitel, bericht, vraag, terugTegen } from './rooster.js?v=1';
 
+import { routes, bondpagina } from './route.js?v=1';
 import { bestand, beurtenVan, googleBeurt, googleAbonnement } from './agenda.js?v=1';
 
 // Vast, zodat bevestigen ook werkt op een eigen domeinnaam.
@@ -11,6 +12,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 
 let rooster;
 let afspraken; // teksten uit afspraken.json
+let matchinfo; // uur en adres uit matchinfo.json, null: niet bereikbaar
 let aanvragen; // undefined: nog niet geladen, null: niet bereikbaar
 let nu = vandaag();
 const st = { scherm: 'rooster', beheer: false, tab: 'rooster', open: false, datum: '', wijze: 'vervang', keuze: '', ruil: '', kopie: '', gelukt: false, laat: false, kind: '', toestel: '' };
@@ -49,8 +51,31 @@ const AGENDA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const PIJLEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
 const wisselKnop = (m, klas, tekst) => `<button type="button" id="wissel-${m.datum}" class="${klas}" data-actie="wissel" data-waarde="${m.datum}" aria-label="${tekst}, ${esc(m.naam)} op ${lang(m.datum)}">${PIJLEN}${tekst}</button>`;
 const UITLEG = `<button type="button" id="uitleg" class="link uitleg" data-actie="uitleg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M9.5 7.2v9.6l7.5-4.8z" class="speel"/></svg>Bekijk hoe het werkt (1 min)</button>`;
-// Uur en adres staan bewust niet op de site.
+const icoon = (pad, maat = 22) => `<svg width="${maat}" height="${maat}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pad}</svg>`;
+const KLOK = icoon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>');
+const PIN = icoon('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>');
+const KAART = icoon('<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>', 20);
+const AUTO = icoon('<path d="M4 16v-4l2-5.5h12L20 12v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>', 20);
+const NAARBUITEN = icoon('<path d="M8 5h11v11M19 5 6 18"/>', 16);
+const LETOP = icoon('<path d="M12 3.5 22 20H2z"/><path d="M12 10v4.5M12 17.3v.1"/>', 20);
 const PSD = 'Kijk in ProSoccerData (PSD) voor het officiële adres en startuur.';
+const info = m => matchinfo?.matchen[m.datum];
+// Een onzeker uur tonen we nergens.
+const uur = m => (info(m) && !info(m).onzeker ? info(m).uur : '');
+const letop = t => `<p class="letop">${LETOP}<span>${t}</span></p>`;
+
+// Uur, adres en route van een match. Zonder gegevens blijft enkel de verwijzing naar ProSoccerData over.
+function naarDeMatch(m, metUur) {
+  const i = info(m);
+  if (!i) return `<div class="kaart route"><p>${PSD}</p></div>`;
+  const rij = (teken, groot, klein) => `<div class="waar">${teken}<div><strong>${esc(groot)}</strong><span>${esc(klein)}</span></div></div>`;
+  const r = routes(i);
+  return `<div class="kaart route">${i.onzeker ? letop('Het uur is misschien gewijzigd. Kijk in ProSoccerData voor het juiste uur.') : metUur ? rij(KLOK, i.uur, 'Start van de match') : ''}
+    ${rij(PIN, i.straat, i.gemeente)}
+    ${r ? `<div class="routes"><a class="knop vol" href="${esc(r.maps)}" target="_blank" rel="noopener">${KAART}Google Maps</a><a class="knop vol" href="${esc(r.waze)}" target="_blank" rel="noopener">${AUTO}Waze</a></div>`
+    : letop('Het huisnummer is nog niet bekend. Kijk in ProSoccerData voor je vertrekt.')}
+    <div class="bron"><a href="${esc(bondpagina(i))}" target="_blank" rel="noopener">Officiële wedstrijdpagina ${NAARBUITEN}</a><p>${i.onzeker ? '' : `Nagekeken op ${dag(matchinfo.nagekeken)} ${maand(matchinfo.nagekeken)}.<br>`}ProSoccerData gaat altijd voor.</p></div></div>`;
+}
 const komend = () => rooster.matchen.filter(m => m.datum >= nu);
 const match = d => rooster.matchen.find(m => m.datum === d);
 
@@ -99,7 +124,7 @@ function thuisblad() {
   const lijst = komend();
   const [eerst, ...rest] = lijst;
   const maanden = Map.groupBy ? Map.groupBy(rest, m => maand(m.datum)) : rest.reduce((g, m) => g.set(maand(m.datum), [...(g.get(maand(m.datum)) ?? []), m]), new Map());
-  const meta = m => (m.plaats === 'thuis' ? 'Thuis, ' : 'Uit, ') + esc(m.tegen);
+  const meta = m => (uur(m) ? `<strong>${esc(uur(m))}</strong> ${m.plaats}, ` : m.plaats === 'thuis' ? 'Thuis, ' : 'Uit, ') + esc(m.tegen);
   const rij = m => `<li>${datumBlok(m.datum)}<button type="button" id="beurt-${m.datum}" class="tekst open" data-actie="beurt" data-waarde="${m.datum}"><span class="naamrij"><strong class="naam groen">${esc(m.naam)} <span aria-hidden="true">›</span></strong>${niveau(m)}${m.gewisseld ? badge('groen', 'Gewisseld') : ''}</span><span class="meta">${meta(m)}</span></button>${wisselKnop(m, 'wissel', 'Wissel')}</li>`;
   const gespeeld = rooster.matchen.filter(m => m.datum < nu).reverse();
 
@@ -120,11 +145,11 @@ function thuisblad() {
     ${st.beheer ? `<div class="beheerbalk"><span><strong>Beheer staat aan.</strong> Jij kan een wissel bevestigen.</span><button type="button" id="beheer-uit" class="link" data-actie="beheer-uit">Sluiten</button></div>${aanvraagLijst()}` : ''}
     <section class="held">${eerst ? `<div class="eyebrow">Volgende match</div>
       <div><div class="groot">${esc(eerst.naam)}</div><p>brengt fruit mee en wast de truitjes.</p></div>
-      <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}</div><div class="meta">${esc(eerst.tegen)} ${niveau(eerst)}</div></div>${plaats(eerst)}</div>
-      <p class="psd">${PSD}</p>
+      <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}${uur(eerst) ? ', ' + esc(uur(eerst)) : ''}</div><div class="meta">${esc(eerst.tegen)} ${niveau(eerst)}</div></div>${plaats(eerst)}</div>
       <button type="button" id="beurt-${eerst.datum}" class="knop breed" data-actie="beurt" data-waarde="${eerst.datum}">Wat doe ik bij mijn beurt?</button>
       ${wisselKnop(eerst, 'knop attentie breed', 'Kan je niet? Wissel')}`
     : `<div class="eyebrow">Volgende match</div><div class="groot">Nog niets</div><p>Er staan geen matchen meer in het rooster.</p>`}</section>
+    ${eerst ? `<section class="naar"><h2>Naar de match</h2>${naarDeMatch(eerst)}</section>` : ''}
     <div class="inhoud">${tabs('tab', [['rooster', 'Rooster'], ['beurten', 'Beurten']], st.tab)}<div class="paneel">${st.tab === 'rooster' ? roosterTab : beurtenTab}</div></div>
     <footer><div><strong>Kan je niet?</strong> Tik op Wissel bij je match en vraag het in de oudergroep.<br>${UITLEG}</div>
       ${ALS_APP ? '' : `<div><button type="button" id="startscherm" class="link" data-actie="startscherm">Zet deze site op je startscherm</button></div>`}
@@ -214,7 +239,7 @@ function beurt() {
   const v = terugTegen(rooster, m.datum);
   const stap = (n, titel, wanneer, lijst) => `<li><span class="nr">${n}</span><div><h2>${titel}</h2><p class="wanneer">${wanneer}</p><ul>${lijst.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`;
   return `${kopTerug('Jouw beurt')}<div class="stap"><div class="matchrij">${datumBlok(m.datum)}<div class="tekst"><strong class="naam">${esc(m.naam)}</strong><div class="meta">${esc(m.tegen)} ${niveau(m)}</div></div>${plaats(m)}</div>
-    <p class="psd">${PSD}</p>
+    ${naarDeMatch(m, true)}
     <ol class="kaart stappenlijst">
       ${stap(1, 'Breng fruit mee', lang(m.datum), afspraken.fruit)}
       ${stap(2, 'Was de truitjes', 'Neem de zak na de match mee naar huis', afspraken.was)}
@@ -242,12 +267,13 @@ function over() {
   const deel = (titel, ...tekst) => `<section class="kaart nazicht"><h2>${titel}</h2>${tekst.map(t => `<p>${t}</p>`).join('')}</section>`;
   return `${kopTerug('Over deze site')}<div class="stap over">
     ${deel('Een hulpmiddel', 'Deze site is een initiatief van één ouder en dient enkel als hulpmiddel voor de beurtrol fruit en was van de U10. Het is geen officiële site van TK Meldert.')}
-    ${deel('ProSoccerData gaat altijd voor', 'Kijk voor matchen, uren, adressen en wijzigingen altijd in ProSoccerData. Dit rooster kan fouten bevatten of achterlopen. Aan de inhoud kunnen geen rechten worden ontleend.')}
-    ${deel('Privacy', 'Van de kinderen tonen we enkel de voornaam en de beurten. Geen familienamen, telefoonnummers, adressen, foto\'s of redenen van een wissel.',
+    ${deel('ProSoccerData gaat altijd voor', 'Kijk voor matchen, uren, adressen en wijzigingen altijd in ProSoccerData. De uren en adressen op deze site nemen we over van Voetbal Vlaanderen. Het rooster en die gegevens kunnen fouten bevatten of achterlopen. Aan de inhoud kunnen geen rechten worden ontleend.')}
+    ${deel('Privacy', 'Van de kinderen tonen we enkel de voornaam en de beurten. Geen familienamen, telefoonnummers, thuisadressen, foto\'s of redenen van een wissel.',
+      'Bij elke match staan ook het uur en het adres van het voetbalterrein. Wie de site opent, kan dus zien welk kind wanneer en waar aan de beurt is.',
       'De site gebruikt geen cookies of statistieken en vraagt zoekmachines om haar niet te tonen. Wie de link heeft, kan de site wel openen.',
-      'De site draait bij GitHub, dat technische gegevens zoals je IP-adres kan verwerken. Het rooster en eerdere versies ervan zijn daar ook openbaar.',
+      'De site draait bij GitHub, dat technische gegevens zoals je IP-adres kan verwerken. Het rooster, de matchgegevens en eerdere versies ervan zijn daar ook openbaar.',
       'Vraag je een wissel, dan bewaren we de voornamen, de datums en het tijdstip bij Netlify, zodat de beheerder je aanvraag ziet. Die krijgt daarvan ook een melding via Telegram. Wie de site kent, kan die lijst ook zien. Na de match wissen we je aanvraag.',
-      'Links naar WhatsApp en Google Agenda openen een andere dienst, met eigen voorwaarden.')}
+      'Links naar WhatsApp, Google Agenda, Google Maps, Waze en Voetbal Vlaanderen openen een andere dienst, met eigen voorwaarden. In de links naar Google Maps, Waze en Voetbal Vlaanderen staat geen naam van een kind.')}
     ${deel('Liever niet op de site?', 'Laat het weten in de oudergroep of aan de beheerder. Dan halen we de voornaam van je kind van de site of vervangen we die door een initiaal.')}
     </div>`;
 }
@@ -346,8 +372,11 @@ app.addEventListener('click', async e => {
 app.addEventListener('change', e => { if (e.target.type === 'radio') zet({ [e.target.name]: e.target.value, kopie: '' }); });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installeer = e; if (st.scherm === 'startscherm') teken(); });
 
+// Lukt dit niet, dan werkt de rest van de site gewoon verder.
+const haalInfo = () => haal('matchinfo.json').catch(() => matchinfo ?? null);
+
 async function start() {
-  try { [rooster, afspraken] = await Promise.all([haal(), haal('afspraken.json')]); } catch {
+  try { [rooster, afspraken, matchinfo] = await Promise.all([haal(), haal('afspraken.json'), haalInfo()]); } catch {
     app.innerHTML = '<p class="laden">Het rooster kon niet geladen worden. Controleer je verbinding en open de pagina opnieuw.</p>';
     return;
   }
@@ -359,7 +388,7 @@ async function start() {
 // Staat de pagina nog open van eerder, haal dan het nieuwste rooster op.
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !rooster) return;
-  try { rooster = await haal(); } catch { return; }
+  try { [rooster, matchinfo] = await Promise.all([haal(), haalInfo()]); } catch { return; }
   nu = vandaag();
   if (st.scherm === 'rooster') { teken(); if (st.beheer) laadAanvragen(); }
   if (st.scherm === 'klaar' && !st.gelukt) { if (isToegepast(rooster, st.wissel)) zet({ gelukt: true }); else volgOp(); }

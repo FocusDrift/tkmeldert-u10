@@ -20,6 +20,12 @@ De site past zich daarna binnen enkele minuten aan. Alleen formulieren van de ei
 
 Alles staat in [`site/rooster.json`](site/rooster.json), één match per regel: datum, thuis of uit, tegenstander en naam. `niveau` (reeks) en `psd` (nummer van de match in ProSoccerData) zijn optioneel. Het nummer wordt nu niet getoond, maar blijft bewaard voor een latere link. Na het opslaan wordt de site vanzelf bijgewerkt. Bij een fout in het bestand blijft de vorige versie online.
 
+## Uur en adres
+
+[`site/matchinfo.json`](site/matchinfo.json) bevat per datum het uur, het adres en het nummer van de wedstrijd bij Voetbal Vlaanderen (`bond`). Neem alles over zoals de bond het geeft en vul zelf niets aan. Zonder huisnummer toont de site geen routeknoppen. `punt` (coördinaten voor Waze) is optioneel. Zet `"onzeker": true` bij een match als het uur misschien niet klopt: dan verdwijnt het uur en verwijst de site naar ProSoccerData. `nagekeken` is de dag waarop alle gegevens het laatst vergeleken zijn.
+
+Wordt een match verplaatst, pas de datum dan in beide bestanden aan.
+
 ## Agenda
 
 Bij elke publicatie maakt `scripts/maak-agenda.mjs` per speler een agenda (`agenda/<naam>.ics`). Wie daarop geabonneerd is, volgt wissels vanzelf.
