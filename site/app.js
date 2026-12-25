@@ -52,7 +52,6 @@ const PIJLEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const wisselKnop = (m, klas, tekst) => `<button type="button" id="wissel-${m.datum}" class="${klas}" data-actie="wissel" data-waarde="${m.datum}" aria-label="${tekst}, ${esc(m.naam)} op ${lang(m.datum)}">${PIJLEN}${tekst}</button>`;
 const UITLEG = `<button type="button" id="uitleg" class="link uitleg" data-actie="uitleg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M9.5 7.2v9.6l7.5-4.8z" class="speel"/></svg>Bekijk hoe het werkt (1 min)</button>`;
 const icoon = (pad, maat = 22) => `<svg width="${maat}" height="${maat}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pad}</svg>`;
-const KLOK = icoon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>');
 const PIN = icoon('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>');
 const KAART = icoon('<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>', 20);
 const AUTO = icoon('<path d="M4 16v-4l2-5.5h12L20 12v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>', 20);
@@ -65,12 +64,12 @@ const uur = m => (info(m) && !info(m).onzeker ? info(m).uur : '');
 const letop = t => `<p class="letop">${LETOP}<span>${t}</span></p>`;
 
 // Uur, adres en route van een match. Zonder gegevens blijft enkel de verwijzing naar ProSoccerData over.
-function naarDeMatch(m, metUur) {
+function naarDeMatch(m) {
   const i = info(m);
   if (!i) return `<div class="kaart route"><p>${PSD}</p></div>`;
   const rij = (teken, groot, klein) => `<div class="waar">${teken}<div><strong>${esc(groot)}</strong><span>${esc(klein)}</span></div></div>`;
   const r = routes(i);
-  return `<div class="kaart route">${i.onzeker ? letop('Het uur is misschien gewijzigd. Kijk in ProSoccerData voor het juiste uur.') : metUur ? rij(KLOK, i.uur, 'Start van de match') : ''}
+  return `<div class="kaart route">${i.onzeker ? letop('Het uur is misschien gewijzigd. Kijk in ProSoccerData voor het juiste uur.') : ''}
     ${rij(PIN, i.straat, i.gemeente)}
     ${r ? `<div class="routes"><a class="knop vol" href="${esc(r.maps)}" target="_blank" rel="noopener">${KAART}Google Maps</a><a class="knop vol" href="${esc(r.waze)}" target="_blank" rel="noopener">${AUTO}Waze</a></div>`
     : letop('Het huisnummer is nog niet bekend. Kijk in ProSoccerData voor je vertrekt.')}
@@ -239,7 +238,6 @@ function beurt() {
   const v = terugTegen(rooster, m.datum);
   const stap = (n, titel, wanneer, lijst) => `<li><span class="nr">${n}</span><div><h2>${titel}</h2><p class="wanneer">${wanneer}</p><ul>${lijst.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`;
   return `${kopTerug('Jouw beurt')}<div class="stap"><div class="matchrij">${datumBlok(m.datum)}<div class="tekst"><strong class="naam">${esc(m.naam)}</strong><div class="meta">${esc(m.tegen)} ${niveau(m)}</div></div>${plaats(m)}</div>
-    ${naarDeMatch(m, true)}
     <ol class="kaart stappenlijst">
       ${stap(1, 'Breng fruit mee', lang(m.datum), afspraken.fruit)}
       ${stap(2, 'Was de truitjes', 'Neem de zak na de match mee naar huis', afspraken.was)}
