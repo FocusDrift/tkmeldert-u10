@@ -43,7 +43,7 @@ window.addEventListener('popstate', e => {
 const badge = (toon, tekst) => `<span class="badge ${toon}">${tekst}</span>`;
 const plaats = m => (m.plaats === 'thuis' ? badge('thuis', 'Thuis') : badge('uit', 'Uit'));
 const BEKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 15v5M8 21h8"/></svg>';
-const niveau = m => (beker(m) ? `<span class="bekerlabel">${BEKER}Bekermatch</span>` : m.niveau ? `<span class="niveau">${esc(m.niveau)}</span>` : '');
+const niveau = m => (beker(m) ? `<span class="bekerlabel">${BEKER}Jeugdcup</span>` : m.niveau ? `<span class="niveau">${esc(m.niveau)}</span>` : '');
 const datumBlok = d => `<span class="datum"><span class="streep"></span><span><small>${maandKort(d)}</small><b>${dag(d)}</b></span></span>`;
 const knop = (actie, tekst, klas = '', extra = '') => `<button type="button" id="${actie}" class="knop ${klas}" data-actie="${actie}" ${extra}>${tekst}</button>`;
 const tabs = (actie, items, waarde) => `<div class="tabs" role="tablist">${items.map(([v, t]) =>
@@ -143,7 +143,7 @@ function thuisblad() {
   return `<header class="kop"><img src="logo.png" alt="THOR Kokerij Meldert" width="60" height="51"><div><div class="eyebrow oranje">TK Meldert U10</div><h1>Fruit &amp; was</h1></div></header>
     <div class="clubstreep"></div>
     ${st.beheer ? `<div class="beheerbalk"><span><strong>Beheer staat aan.</strong> Jij kan een wissel bevestigen.</span><button type="button" id="beheer-uit" class="link" data-actie="beheer-uit">Sluiten</button></div>${aanvraagLijst()}` : ''}
-    <section class="held">${eerst ? `${beker(eerst) ? `<div class="bekerband">${BEKER}Bekermatch</div>` : ''}<div class="eyebrow">Volgende match</div>
+    <section class="held">${eerst ? `${beker(eerst) ? `<div class="bekerband">${BEKER}Jeugdcup</div>` : ''}<div class="eyebrow">Volgende match</div>
       <div><div class="groot">${esc(eerst.naam)}</div><p>brengt fruit mee en wast de truitjes.</p></div>
       <div class="heldvoet"><div><div class="naam">${lang(eerst.datum)}${uur(eerst) ? ', ' + esc(uur(eerst)) : ''}</div><div class="meta">${esc(eerst.tegen)} ${beker(eerst) ? '' : niveau(eerst)}</div></div>${plaats(eerst)}</div>
       <button type="button" id="beurt-${eerst.datum}" class="knop breed" data-actie="beurt" data-waarde="${eerst.datum}">Wat doe ik bij mijn beurt?</button>
