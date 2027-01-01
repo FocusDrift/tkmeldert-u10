@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { vervangers, pasToe, alsTekst, bericht, vraag, terugTegen, vandaag, lang, isToegepast } from '../site/rooster.js';
+import { vervangers, pasToe, alsTekst, bericht, vraag, terugTegen, vandaag, lang, isToegepast, beker } from '../site/rooster.js';
 import { leesWissel } from '../scripts/verwerk-wissel.mjs';
 import { routes, bondpagina } from '../site/route.js';
 import { ics, bestand, googleBeurt } from '../site/agenda.js';
@@ -88,6 +88,8 @@ test('datum in Belgische tijd', () => {
   assert.equal(vandaag(new Date('2027-01-09T23:30:00Z')), '2027-01-10');
   assert.equal(lang('2027-01-09'), 'zaterdag 9 januari');
 });
+test('enkel woensdag is een bekermatch', () =>
+  assert.deepEqual(['2027-01-26', '2027-01-27', '2027-01-28', '2027-01-30'].map(datum => beker({ datum })), [false, true, false, false]));
 test('agenda per speler', () => {
   const a = ics(r, 'Ann', 'https://x/', new Date('2026-12-23T08:00:00Z'));
   assert.equal(a.match(/BEGIN:VEVENT/g).length, 4);

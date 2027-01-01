@@ -80,3 +80,7 @@ footer .link{padding:0;color:#fff}
 .aanvragen{display:flex;flex-direction:column;gap:12px;padding:18px 16px 22px}.aanvragen h2{display:flex;align-items:center;gap:8px}.aanvragen>ul{display:flex;flex-direction:column;gap:12px}.aanvragen .kaart{align-items:stretch}
 .wordtlijst{display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--groen-zacht);border-radius:8px}.wordtlijst li{display:flex;gap:12px}.wordtlijst b{flex:0 0 52px}.wordtlijst s{color:var(--meta)}
 .knoppen{display:flex;gap:10px}.knoppen .knop{padding:0 16px}.knoppen .vol{flex:1}
+.bekerlabel{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:999px;background:#000;color:var(--oranje);font:600 12px/1.3 var(--kop);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;vertical-align:1px}.bekerlabel svg{width:14px;height:14px}
+.kaart>li.beker{margin:0 -14px;padding:14px;background:#000;color:#fff}.beker:first-child{border-radius:13px 13px 0 0}.beker:last-child{border-radius:0 0 13px 13px}.beker:only-child{border-radius:13px}
+.beker .naam{color:#fff}.beker .meta,.beker .datum small{color:rgba(255,255,255,.78)}.beker .bekerlabel{padding:0}
+.bekerband{display:flex;align-items:center;gap:10px;margin:-24px -16px 0;padding:10px 16px;background:var(--oranje);color:#000;font:700 20px/1.2 var(--kop);text-transform:uppercase;letter-spacing:.08em}.bekerband svg{width:24px;height:24px}

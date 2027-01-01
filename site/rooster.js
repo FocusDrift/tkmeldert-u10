@@ -10,6 +10,8 @@ export const maand = d => MAAND[mnd(d)];
 export const maandKort = d => KORT[mnd(d)];
 export const kort = d => dag(d) + ' ' + maandKort(d);
 export const lang = d => DAG[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + dag(d) + ' ' + maand(d);
+// De matchen op woensdag zijn bekermatchen.
+export const beker = m => new Date(m.datum + 'T12:00:00Z').getUTCDay() === 3;
 export const beurten = n => (n === 1 ? '1 beurt' : n + ' beurten');
 export const plek = m => (m.plaats === 'thuis' ? 'thuis tegen ' : 'uit bij ') + m.tegen;
 
